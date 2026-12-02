@@ -37,17 +37,47 @@ process_events_details = create_func_magicmock(  # 🧪
     func_name="process_events_details",  # 🧪
 )  # 🧪
 from ecoscope.platform.tasks.analysis import (
+    calculate_feature_density as calculate_feature_density,
+)
+from ecoscope.platform.tasks.analysis import create_meshgrid as create_meshgrid
+from ecoscope.platform.tasks.analysis import (
     dataframe_column_sum as dataframe_column_sum,
 )
+from ecoscope.platform.tasks.config import get_chart_figures as get_chart_figures
+from ecoscope.platform.tasks.config import (
+    get_chart_mode_category_column as get_chart_mode_category_column,
+)
+from ecoscope.platform.tasks.config import (
+    get_chart_mode_time_unit as get_chart_mode_time_unit,
+)
+from ecoscope.platform.tasks.config import (
+    get_chart_time_interval as get_chart_time_interval,
+)
+from ecoscope.platform.tasks.config import get_style_barmode as get_style_barmode
+from ecoscope.platform.tasks.config import (
+    get_style_layout_style as get_style_layout_style,
+)
+from ecoscope.platform.tasks.config import get_style_palette as get_style_palette
+from ecoscope.platform.tasks.config import get_style_plot_style as get_style_plot_style
+from ecoscope.platform.tasks.config import set_chart_config as set_chart_config
+from ecoscope.platform.tasks.config import set_chart_style as set_chart_style
 from ecoscope.platform.tasks.groupby import groupbykey as groupbykey
 from ecoscope.platform.tasks.groupby import split_groups as split_groups
+from ecoscope.platform.tasks.io import (
+    persist_grouped_dfs_for_results_download as persist_grouped_dfs_for_results_download,
+)
 from ecoscope.platform.tasks.io import persist_text as persist_text
-from ecoscope.platform.tasks.results import create_hexagon_layer as create_hexagon_layer
+from ecoscope.platform.tasks.results import (
+    create_files_single_view as create_files_single_view,
+)
 from ecoscope.platform.tasks.results import (
     create_map_widget_single_view as create_map_widget_single_view,
 )
 from ecoscope.platform.tasks.results import (
     create_plot_widget_single_view as create_plot_widget_single_view,
+)
+from ecoscope.platform.tasks.results import (
+    create_polygon_layer_pydeck as create_polygon_layer_pydeck,
 )
 from ecoscope.platform.tasks.results import (
     create_scatterplot_layer as create_scatterplot_layer,
@@ -58,12 +88,13 @@ from ecoscope.platform.tasks.results import (
 from ecoscope.platform.tasks.results import (
     create_table_widget_single_view as create_table_widget_single_view,
 )
-from ecoscope.platform.tasks.results import draw_bar_chart as draw_bar_chart
-from ecoscope.platform.tasks.results import draw_map as draw_map
-from ecoscope.platform.tasks.results import draw_table as draw_table
 from ecoscope.platform.tasks.results import (
-    draw_time_series_bar_chart as draw_time_series_bar_chart,
+    create_text_widget_single_view as create_text_widget_single_view,
 )
+from ecoscope.platform.tasks.results import draw_chart as draw_chart
+from ecoscope.platform.tasks.results import draw_map as draw_map
+from ecoscope.platform.tasks.results import draw_sunburst_chart as draw_sunburst_chart
+from ecoscope.platform.tasks.results import draw_table as draw_table
 from ecoscope.platform.tasks.results import gather_dashboard as gather_dashboard
 from ecoscope.platform.tasks.results import merge_widget_views as merge_widget_views
 from ecoscope.platform.tasks.results import set_base_maps as set_base_maps
@@ -89,10 +120,19 @@ from ecoscope_workflows_ext_custom.tasks.results import (
     draw_donut_chart as draw_donut_chart,
 )
 from ecoscope_workflows_ext_custom.tasks.results import (
+    draw_time_series_line_chart as draw_time_series_line_chart,
+)
+from ecoscope_workflows_ext_custom.tasks.results import (
     view_state_from_gdf_pydeck as view_state_from_gdf_pydeck,
 )
 from ecoscope_workflows_ext_custom.tasks.transformation import (
     add_rgba_from_hex as add_rgba_from_hex,
+)
+from ecoscope_workflows_ext_custom.tasks.transformation import (
+    crosstab_summary as crosstab_summary,
+)
+from ecoscope_workflows_ext_custom.tasks.transformation import (
+    get_first_column_value as get_first_column_value,
 )
 
 
@@ -115,7 +155,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(description="", **(params.get("workflow_details") or {}))
+        .partial(**(params.get("workflow_details") or {}))
         .call()
     )
 
@@ -183,7 +223,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(groupers=None, **(params.get("groupers") or {}))
+        .partial(**(params.get("groupers") or {}))
         .call()
     )
 
@@ -297,7 +337,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         )
         .partial(
             df=local_time,
-            query="SELECT id, time, geometry, \"Partner\", \"Finding\", \"Report\", \"Species\", \"Cause of death\", \"Vulture deaths\",\n  \"Active nest\", \"Status\", \"Mapped\", \"Notes\", \"Serial\", 1 AS \"Count\",\n  CASE \"Finding\" WHEN 'Carcass' THEN '#2a78d6' WHEN 'Poisoning' THEN '#e34948'\n    WHEN 'Vulture mortality' THEN '#4a3aa7' WHEN 'Human activity' THEN '#c98500'\n    WHEN 'Vulture site' THEN '#199e70' WHEN 'Investigation' THEN '#d95926' ELSE '#a4a79c' END AS \"Finding colour\"\nFROM (SELECT id, time, geometry, serial_number AS \"Serial\",\n  CASE WHEN instr(title, '-') > 1 THEN upper(trim(substr(title, 1, instr(title, '-') - 1))) ELSE 'Other' END AS \"Partner\",\n  CASE\n    WHEN event_type = 'vulture_mortality'\n         AND (lower(coalesce(json_extract(event_details, '$.\"Cause of Death\"'), '')) = 'poisoning'\n              OR json_extract(event_details, '$.\"Poisoned Bait Source Found\"') = 'Yes') THEN 'Poisoning'\n    WHEN event_type = 'carcass_from_vulture_cluster'\n         AND json_extract(event_details, '$.\"Signs of Poisoning at Carcass\"') = 'Yes' THEN 'Poisoning'\n    WHEN event_type = 'vulture_human_activity'\n         AND json_extract(event_details, '$.\"Poisons found\"') = 'Yes' THEN 'Poisoning'\n    WHEN event_type = 'carcass_from_vulture_cluster' THEN 'Carcass'\n    WHEN event_type = 'vulture_mortality' THEN 'Vulture mortality'\n    WHEN event_type = 'vulture_human_activity' THEN 'Human activity'\n    WHEN event_type IN ('vulture_nest', 'vulture_roost', 'vulture_bathing_point', 'vulture_feeding_site') THEN 'Vulture site'\n    WHEN event_type = 'vulture_cluster_investigation_rep' THEN 'Investigation'\n    ELSE 'Nothing found'\n  END AS \"Finding\",\n  CASE event_type\n    WHEN 'carcass_from_vulture_cluster' THEN 'Carcass'\n    WHEN 'vulture_mortality' THEN 'Vulture mortality'\n    WHEN 'vulture_human_activity' THEN 'Human activity'\n    WHEN 'vulture_nest' THEN 'Nest'\n    WHEN 'vulture_roost' THEN 'Roost'\n    WHEN 'vulture_bathing_point' THEN 'Water-bathing point'\n    WHEN 'vulture_feeding_site' THEN 'Feeding site'\n    WHEN 'vulture_cluster_investigation_rep' THEN 'Investigation'\n    ELSE 'Nothing found'\n  END AS \"Report\",\n  CASE\n    WHEN trim(coalesce(json_extract(event_details, '$.\"Species\"'), '')) = '' THEN NULL\n    WHEN lower(trim(json_extract(event_details, '$.\"Species\"'))) IN ('elephant', 'african elephant') THEN 'African elephant'\n    WHEN lower(trim(json_extract(event_details, '$.\"Species\"'))) IN ('buffalo', 'african buffalo') THEN 'African buffalo'\n    WHEN lower(trim(json_extract(event_details, '$.\"Species\"'))) = 'forest elephant' THEN 'Forest elephant'\n    ELSE trim(json_extract(event_details, '$.\"Species\"'))\n  END AS \"Species\",\n  CASE WHEN trim(coalesce(json_extract(event_details, '$.\"Cause of Death\"'), '')) = '' THEN NULL\n       ELSE json_extract(event_details, '$.\"Cause of Death\"') END AS \"Cause of death\",\n  CASE WHEN event_type = 'vulture_mortality'\n       THEN max(coalesce(CAST(nullif(json_extract(event_details, '$.\"How many Vulture Deaths\"'), '') AS INTEGER), 1), 1)\n       ELSE 0 END AS \"Vulture deaths\",\n  CASE WHEN event_type = 'vulture_nest' AND json_extract(event_details, '$.\"Active\"') = 'Yes' THEN 1 ELSE 0 END AS \"Active nest\",\n  CASE state WHEN 'resolved' THEN 'Resolved' WHEN 'active' THEN 'Active' ELSE 'New' END AS \"Status\",\n  CASE WHEN geometry IS NULL THEN 'No' ELSE 'Yes' END AS \"Mapped\",\n  substr(trim(coalesce(\n    nullif(json_extract(event_details, '$.\"Carcass Notes\"'), ''),\n    nullif(json_extract(event_details, '$.\"Mortality of Vulture Notes\"'), ''),\n    nullif(json_extract(event_details, '$.\"General Notes\"'), ''),\n    nullif(json_extract(event_details, '$.\"Feeding Site Notes\"'), ''),\n    nullif(json_extract(event_details, '$.\"Comments:\"'), ''),\n    '')), 1, 220) AS \"Notes\"\nFROM df)\nORDER BY time",
+            query="SELECT id, time, geometry, \"Partner\", \"Finding\", \"Report\", \"Species\", \"Cause of death\", \"Vulture deaths\",\n  \"Active nest\", \"Status\", \"Mapped\", \"Notes\", \"Serial\", 1 AS \"Count\",\n  CASE WHEN \"Report\" = 'Carcass' THEN 1 ELSE 0 END AS \"Carcass\",\n  CASE WHEN \"Finding\" = 'Poisoning' THEN 1 ELSE 0 END AS \"Poisoning\",\n  CASE WHEN \"Report\" = 'Human activity' THEN 1 ELSE 0 END AS \"Human activity\",\n  strftime('%Y', time) AS \"Year\",\n  CASE \"Finding\" WHEN 'Carcass' THEN '#2a78d6' WHEN 'Poisoning' THEN '#e34948'\n    WHEN 'Vulture mortality' THEN '#4a3aa7' WHEN 'Human activity' THEN '#c98500'\n    WHEN 'Vulture site' THEN '#199e70' WHEN 'Investigation' THEN '#d95926' ELSE '#a4a79c' END AS \"Finding colour\"\nFROM (SELECT id, time, geometry, serial_number AS \"Serial\",\n  CASE WHEN instr(title, '-') > 1 THEN upper(trim(substr(title, 1, instr(title, '-') - 1))) ELSE 'Other' END AS \"Partner\",\n  CASE\n    WHEN event_type = 'vulture_mortality'\n         AND (lower(coalesce(json_extract(event_details, '$.\"Cause of Death\"'), '')) = 'poisoning'\n              OR json_extract(event_details, '$.\"Poisoned Bait Source Found\"') = 'Yes') THEN 'Poisoning'\n    WHEN event_type = 'carcass_from_vulture_cluster'\n         AND json_extract(event_details, '$.\"Signs of Poisoning at Carcass\"') = 'Yes' THEN 'Poisoning'\n    WHEN event_type = 'vulture_human_activity'\n         AND json_extract(event_details, '$.\"Poisons found\"') = 'Yes' THEN 'Poisoning'\n    WHEN event_type = 'carcass_from_vulture_cluster' THEN 'Carcass'\n    WHEN event_type = 'vulture_mortality' THEN 'Vulture mortality'\n    WHEN event_type = 'vulture_human_activity' THEN 'Human activity'\n    WHEN event_type IN ('vulture_nest', 'vulture_roost', 'vulture_bathing_point', 'vulture_feeding_site') THEN 'Vulture site'\n    WHEN event_type = 'vulture_cluster_investigation_rep' THEN 'Investigation'\n    ELSE 'Nothing found'\n  END AS \"Finding\",\n  CASE event_type\n    WHEN 'carcass_from_vulture_cluster' THEN 'Carcass'\n    WHEN 'vulture_mortality' THEN 'Vulture mortality'\n    WHEN 'vulture_human_activity' THEN 'Human activity'\n    WHEN 'vulture_nest' THEN 'Nest'\n    WHEN 'vulture_roost' THEN 'Roost'\n    WHEN 'vulture_bathing_point' THEN 'Water-bathing point'\n    WHEN 'vulture_feeding_site' THEN 'Feeding site'\n    WHEN 'vulture_cluster_investigation_rep' THEN 'Investigation'\n    ELSE 'Nothing found'\n  END AS \"Report\",\n  CASE\n    WHEN trim(coalesce(json_extract(event_details, '$.\"Species\"'), '')) = '' THEN 'Not recorded'\n    WHEN lower(trim(json_extract(event_details, '$.\"Species\"'))) IN ('elephant', 'african elephant') THEN 'African elephant'\n    WHEN lower(trim(json_extract(event_details, '$.\"Species\"'))) IN ('buffalo', 'african buffalo') THEN 'African buffalo'\n    WHEN lower(trim(json_extract(event_details, '$.\"Species\"'))) = 'forest elephant' THEN 'Forest elephant'\n    ELSE trim(json_extract(event_details, '$.\"Species\"'))\n  END AS \"Species\",\n  CASE WHEN trim(coalesce(json_extract(event_details, '$.\"Cause of Death\"'), '')) = '' THEN NULL\n       ELSE json_extract(event_details, '$.\"Cause of Death\"') END AS \"Cause of death\",\n  CASE WHEN event_type = 'vulture_mortality'\n       THEN max(coalesce(CAST(nullif(json_extract(event_details, '$.\"How many Vulture Deaths\"'), '') AS INTEGER), 1), 1)\n       ELSE 0 END AS \"Vulture deaths\",\n  CASE WHEN event_type = 'vulture_nest' AND json_extract(event_details, '$.\"Active\"') = 'Yes' THEN 1 ELSE 0 END AS \"Active nest\",\n  CASE state WHEN 'resolved' THEN 'Resolved' WHEN 'active' THEN 'Active' ELSE 'New' END AS \"Status\",\n  CASE WHEN geometry IS NULL THEN 'No' ELSE 'Yes' END AS \"Mapped\",\n  substr(trim(coalesce(\n    nullif(json_extract(event_details, '$.\"Carcass Notes\"'), ''),\n    nullif(json_extract(event_details, '$.\"Mortality of Vulture Notes\"'), ''),\n    nullif(json_extract(event_details, '$.\"General Notes\"'), ''),\n    nullif(json_extract(event_details, '$.\"Feeding Site Notes\"'), ''),\n    nullif(json_extract(event_details, '$.\"Comments:\"'), ''),\n    '')), 1, 220) AS \"Notes\"\nFROM df)\nORDER BY time",
             columns=None,
             sanitize=True,
             **(params.get("findings") or {}),
@@ -363,11 +403,83 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         )
         .partial(
             column="Finding colour",
-            new_column="Finding RGBA",
+            new_column="finding_rgba",
             missing_hex="#a4a79c",
             **(params.get("coloured") or {}),
         )
         .mapvalues(argnames=["df"], argvalues=split_findings)
+    )
+
+    glance_sql = (
+        task(apply_sql_query)
+        .validate()
+        .set_task_instance_id("glance_sql")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            query="SELECT printf('Latest report %s  ·  %d reports  ·  %d still open  ·  %d without a location  ·  %d partners',\n  strftime('%Y-%m-%d', max(time)), count(*), sum(CASE WHEN \"Status\" <> 'Resolved' THEN 1 ELSE 0 END),\n  sum(CASE WHEN \"Mapped\" = 'No' THEN 1 ELSE 0 END), count(DISTINCT \"Partner\")) AS text\nFROM df",
+            columns=None,
+            sanitize=True,
+            **(params.get("glance_sql") or {}),
+        )
+        .mapvalues(argnames=["df"], argvalues=split_findings)
+    )
+
+    glance_text = (
+        task(get_first_column_value)
+        .validate()
+        .set_task_instance_id("glance_text")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(column_name="text", **(params.get("glance_text") or {}))
+        .mapvalues(argnames=["df"], argvalues=glance_sql)
+    )
+
+    glance_widget = (
+        task(create_text_widget_single_view)
+        .validate()
+        .set_task_instance_id("glance_widget")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .partial(title="At a glance", **(params.get("glance_widget") or {}))
+        .map(argnames=["view", "data"], argvalues=glance_text)
+    )
+
+    glance_merged = (
+        task(merge_widget_views)
+        .validate()
+        .set_task_instance_id("glance_merged")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(widgets=glance_widget, **(params.get("glance_merged") or {}))
+        .call()
     )
 
     headline = (
@@ -662,6 +774,487 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    mini_followups = (
+        task(draw_time_series_line_chart)
+        .validate()
+        .set_task_instance_id("mini_followups")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            x_axis="time",
+            y_axis="Count",
+            agg_function="sum",
+            time_frequency="Month",
+            fill=True,
+            line_style={"color": "#3e35a3", "width": 2},
+            tick_frequency="Year",
+            output_type="html",
+            layout_style={
+                "showlegend": False,
+                "plot_bgcolor": "#ffffff",
+                "font_size": 11,
+                "xaxis": {"title": ""},
+                "yaxis": {"title": ""},
+            },
+            group_column=None,
+            group_order=None,
+            ascending=True,
+            color_column=None,
+            plot_style=None,
+            **(params.get("mini_followups") or {}),
+        )
+        .mapvalues(argnames=["dataframe"], argvalues=coloured)
+    )
+
+    mini_followups_url = (
+        task(persist_text)
+        .validate()
+        .set_task_instance_id("mini_followups_url")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            filename_suffix="mini_followups",
+            **(params.get("mini_followups_url") or {}),
+        )
+        .mapvalues(argnames=["text"], argvalues=mini_followups)
+    )
+
+    mini_followups_widget = (
+        task(create_plot_widget_single_view)
+        .validate()
+        .set_task_instance_id("mini_followups_widget")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            title="Monthly follow-ups", **(params.get("mini_followups_widget") or {})
+        )
+        .map(argnames=["view", "data"], argvalues=mini_followups_url)
+    )
+
+    mini_followups_merged = (
+        task(merge_widget_views)
+        .validate()
+        .set_task_instance_id("mini_followups_merged")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            widgets=mini_followups_widget, **(params.get("mini_followups_merged") or {})
+        )
+        .call()
+    )
+
+    mini_carcasses = (
+        task(draw_time_series_line_chart)
+        .validate()
+        .set_task_instance_id("mini_carcasses")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            x_axis="time",
+            y_axis="Carcass",
+            agg_function="sum",
+            time_frequency="Month",
+            fill=True,
+            line_style={"color": "#2a78d6", "width": 2},
+            tick_frequency="Year",
+            output_type="html",
+            layout_style={
+                "showlegend": False,
+                "plot_bgcolor": "#ffffff",
+                "font_size": 11,
+                "xaxis": {"title": ""},
+                "yaxis": {"title": ""},
+            },
+            group_column=None,
+            group_order=None,
+            ascending=True,
+            color_column=None,
+            plot_style=None,
+            **(params.get("mini_carcasses") or {}),
+        )
+        .mapvalues(argnames=["dataframe"], argvalues=coloured)
+    )
+
+    mini_carcasses_url = (
+        task(persist_text)
+        .validate()
+        .set_task_instance_id("mini_carcasses_url")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            filename_suffix="mini_carcasses",
+            **(params.get("mini_carcasses_url") or {}),
+        )
+        .mapvalues(argnames=["text"], argvalues=mini_carcasses)
+    )
+
+    mini_carcasses_widget = (
+        task(create_plot_widget_single_view)
+        .validate()
+        .set_task_instance_id("mini_carcasses_widget")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            title="Monthly carcasses", **(params.get("mini_carcasses_widget") or {})
+        )
+        .map(argnames=["view", "data"], argvalues=mini_carcasses_url)
+    )
+
+    mini_carcasses_merged = (
+        task(merge_widget_views)
+        .validate()
+        .set_task_instance_id("mini_carcasses_merged")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            widgets=mini_carcasses_widget, **(params.get("mini_carcasses_merged") or {})
+        )
+        .call()
+    )
+
+    mini_deaths = (
+        task(draw_time_series_line_chart)
+        .validate()
+        .set_task_instance_id("mini_deaths")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            x_axis="time",
+            y_axis="Vulture deaths",
+            agg_function="sum",
+            time_frequency="Month",
+            fill=True,
+            line_style={"color": "#4a3aa7", "width": 2},
+            tick_frequency="Year",
+            output_type="html",
+            layout_style={
+                "showlegend": False,
+                "plot_bgcolor": "#ffffff",
+                "font_size": 11,
+                "xaxis": {"title": ""},
+                "yaxis": {"title": ""},
+            },
+            group_column=None,
+            group_order=None,
+            ascending=True,
+            color_column=None,
+            plot_style=None,
+            **(params.get("mini_deaths") or {}),
+        )
+        .mapvalues(argnames=["dataframe"], argvalues=coloured)
+    )
+
+    mini_deaths_url = (
+        task(persist_text)
+        .validate()
+        .set_task_instance_id("mini_deaths_url")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            filename_suffix="mini_deaths",
+            **(params.get("mini_deaths_url") or {}),
+        )
+        .mapvalues(argnames=["text"], argvalues=mini_deaths)
+    )
+
+    mini_deaths_widget = (
+        task(create_plot_widget_single_view)
+        .validate()
+        .set_task_instance_id("mini_deaths_widget")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            title="Monthly vulture deaths", **(params.get("mini_deaths_widget") or {})
+        )
+        .map(argnames=["view", "data"], argvalues=mini_deaths_url)
+    )
+
+    mini_deaths_merged = (
+        task(merge_widget_views)
+        .validate()
+        .set_task_instance_id("mini_deaths_merged")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(widgets=mini_deaths_widget, **(params.get("mini_deaths_merged") or {}))
+        .call()
+    )
+
+    mini_poisoning = (
+        task(draw_time_series_line_chart)
+        .validate()
+        .set_task_instance_id("mini_poisoning")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            x_axis="time",
+            y_axis="Poisoning",
+            agg_function="sum",
+            time_frequency="Month",
+            fill=True,
+            line_style={"color": "#e34948", "width": 2},
+            tick_frequency="Year",
+            output_type="html",
+            layout_style={
+                "showlegend": False,
+                "plot_bgcolor": "#ffffff",
+                "font_size": 11,
+                "xaxis": {"title": ""},
+                "yaxis": {"title": ""},
+            },
+            group_column=None,
+            group_order=None,
+            ascending=True,
+            color_column=None,
+            plot_style=None,
+            **(params.get("mini_poisoning") or {}),
+        )
+        .mapvalues(argnames=["dataframe"], argvalues=coloured)
+    )
+
+    mini_poisoning_url = (
+        task(persist_text)
+        .validate()
+        .set_task_instance_id("mini_poisoning_url")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            filename_suffix="mini_poisoning",
+            **(params.get("mini_poisoning_url") or {}),
+        )
+        .mapvalues(argnames=["text"], argvalues=mini_poisoning)
+    )
+
+    mini_poisoning_widget = (
+        task(create_plot_widget_single_view)
+        .validate()
+        .set_task_instance_id("mini_poisoning_widget")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            title="Monthly poisoning", **(params.get("mini_poisoning_widget") or {})
+        )
+        .map(argnames=["view", "data"], argvalues=mini_poisoning_url)
+    )
+
+    mini_poisoning_merged = (
+        task(merge_widget_views)
+        .validate()
+        .set_task_instance_id("mini_poisoning_merged")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            widgets=mini_poisoning_widget, **(params.get("mini_poisoning_merged") or {})
+        )
+        .call()
+    )
+
+    mini_human = (
+        task(draw_time_series_line_chart)
+        .validate()
+        .set_task_instance_id("mini_human")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            x_axis="time",
+            y_axis="Human activity",
+            agg_function="sum",
+            time_frequency="Month",
+            fill=True,
+            line_style={"color": "#c98500", "width": 2},
+            tick_frequency="Year",
+            output_type="html",
+            layout_style={
+                "showlegend": False,
+                "plot_bgcolor": "#ffffff",
+                "font_size": 11,
+                "xaxis": {"title": ""},
+                "yaxis": {"title": ""},
+            },
+            group_column=None,
+            group_order=None,
+            ascending=True,
+            color_column=None,
+            plot_style=None,
+            **(params.get("mini_human") or {}),
+        )
+        .mapvalues(argnames=["dataframe"], argvalues=coloured)
+    )
+
+    mini_human_url = (
+        task(persist_text)
+        .validate()
+        .set_task_instance_id("mini_human_url")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            filename_suffix="mini_human",
+            **(params.get("mini_human_url") or {}),
+        )
+        .mapvalues(argnames=["text"], argvalues=mini_human)
+    )
+
+    mini_human_widget = (
+        task(create_plot_widget_single_view)
+        .validate()
+        .set_task_instance_id("mini_human_widget")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            title="Monthly human activity", **(params.get("mini_human_widget") or {})
+        )
+        .map(argnames=["view", "data"], argvalues=mini_human_url)
+    )
+
+    mini_human_merged = (
+        task(merge_widget_views)
+        .validate()
+        .set_task_instance_id("mini_human_merged")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(widgets=mini_human_widget, **(params.get("mini_human_merged") or {}))
+        .call()
+    )
+
     mapped = (
         task(drop_null_geometry)
         .validate()
@@ -721,7 +1314,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         )
         .partial(
             layer_style={
-                "get_fill_color": "Finding RGBA",
+                "get_fill_color": "finding_rgba",
                 "get_line_color": [255, 255, 255, 220],
                 "get_radius": 6,
                 "radius_units": "pixels",
@@ -736,7 +1329,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             legend={
                 "title": "Finding",
                 "label_column": "Finding",
-                "color_column": "Finding RGBA",
+                "color_column": "finding_rgba",
             },
             tooltip_columns=[
                 "Finding",
@@ -747,11 +1340,48 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
                 "Status",
                 "Notes",
             ],
-            zoom=True,
+            zoom=False,
             data_url=None,
             **(params.get("findings_layer") or {}),
         )
         .mapvalues(argnames=["geodataframe"], argvalues=mapped)
+    )
+
+    findings_view = (
+        task(view_state_from_gdf_pydeck)
+        .validate()
+        .set_task_instance_id("findings_view")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(pitch=0, bearing=0, max_zoom=12, **(params.get("findings_view") or {}))
+        .mapvalues(argnames=["gdf"], argvalues=mapped)
+    )
+
+    findings_parts = (
+        task(groupbykey)
+        .validate()
+        .set_task_instance_id("findings_parts")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_dependency_skipped,
+                all_keyed_iterables_are_skips,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            iterables=[findings_layer, findings_view],
+            **(params.get("findings_parts") or {}),
+        )
+        .call()
     )
 
     findings_map = (
@@ -774,16 +1404,9 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             output_type="html",
             legend_style={"placement": "bottom-right", "title": "Finding"},
             title="",
-            view_state={
-                "longitude": 0.0,
-                "latitude": 0.0,
-                "zoom": 0.0,
-                "pitch": 0.0,
-                "bearing": 0.0,
-            },
             **(params.get("findings_map") or {}),
         )
-        .mapvalues(argnames=["geo_layers"], argvalues=findings_layer)
+        .mapvalues(argnames=["geo_layers", "view_state"], argvalues=findings_parts)
     )
 
     findings_map_url = (
@@ -857,7 +1480,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         )
         .partial(
             value_column="Finding",
-            color_column="Finding RGBA",
+            color_column="finding_rgba",
             plot_style={
                 "textinfo": "percent",
                 "texttemplate": "%{percent:.0%}",
@@ -934,10 +1557,10 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
-    monthly_trend = (
-        task(draw_time_series_bar_chart)
+    cum_sql = (
+        task(apply_sql_query)
         .validate()
-        .set_task_instance_id("monthly_trend")
+        .set_task_instance_id("cum_sql")
         .handle_errors()
         .with_tracing()
         .skipif(
@@ -948,32 +1571,80 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            x_axis="time",
-            y_axis="Count",
-            category="Finding",
-            agg_function="sum",
-            time_interval="month",
-            color_column="Finding RGBA",
+            query='SELECT m."Month", f."Finding", f."Finding colour",\n  sum(coalesce(c.n, 0)) OVER (PARTITION BY f."Finding" ORDER BY m."Month") AS "Cumulative"\nFROM (SELECT DISTINCT strftime(\'%Y-%m-01\', time) AS "Month" FROM df) m\nCROSS JOIN (SELECT DISTINCT "Finding", "Finding colour" FROM df) f\nLEFT JOIN (SELECT strftime(\'%Y-%m-01\', time) AS "Month", "Finding", count(*) AS n FROM df GROUP BY 1, 2) c\n  ON c."Month" = m."Month" AND c."Finding" = f."Finding"\nORDER BY m."Month"',
+            columns=None,
+            sanitize=True,
+            **(params.get("cum_sql") or {}),
+        )
+        .mapvalues(argnames=["df"], argvalues=split_findings)
+    )
+
+    cum_coloured = (
+        task(add_rgba_from_hex)
+        .validate()
+        .set_task_instance_id("cum_coloured")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            column="Finding colour",
+            new_column="finding_rgba",
+            missing_hex="#a4a79c",
+            **(params.get("cum_coloured") or {}),
+        )
+        .mapvalues(argnames=["df"], argvalues=cum_sql)
+    )
+
+    cumulative = (
+        task(draw_time_series_line_chart)
+        .validate()
+        .set_task_instance_id("cumulative")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            x_axis="Month",
+            y_axis="Cumulative",
+            agg_function="max",
+            time_frequency="Month",
+            group_column="Finding",
+            fill=False,
+            color_column="finding_rgba",
+            tick_frequency="Year",
+            output_type="html",
+            line_style={"width": 2.5},
             layout_style={
                 "plot_bgcolor": "#ffffff",
                 "showlegend": True,
                 "hovermode": "x unified",
                 "font_size": 13,
-                "bargap": 0.15,
                 "xaxis": {"title": ""},
-                "yaxis": {"title": "Follow-ups"},
+                "yaxis": {"title": "Reports so far"},
             },
-            output_type="html",
+            group_order=None,
+            ascending=True,
             plot_style=None,
-            **(params.get("monthly_trend") or {}),
+            **(params.get("cumulative") or {}),
         )
-        .mapvalues(argnames=["dataframe"], argvalues=coloured)
+        .mapvalues(argnames=["dataframe"], argvalues=cum_coloured)
     )
 
-    monthly_trend_url = (
+    cumulative_url = (
         task(persist_text)
         .validate()
-        .set_task_instance_id("monthly_trend_url")
+        .set_task_instance_id("cumulative_url")
         .handle_errors()
         .with_tracing()
         .skipif(
@@ -985,16 +1656,16 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         )
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            filename_suffix="monthly_trend",
-            **(params.get("monthly_trend_url") or {}),
+            filename_suffix="cumulative",
+            **(params.get("cumulative_url") or {}),
         )
-        .mapvalues(argnames=["text"], argvalues=monthly_trend)
+        .mapvalues(argnames=["text"], argvalues=cumulative)
     )
 
-    monthly_trend_widget = (
+    cumulative_widget = (
         task(create_plot_widget_single_view)
         .validate()
-        .set_task_instance_id("monthly_trend_widget")
+        .set_task_instance_id("cumulative_widget")
         .handle_errors()
         .with_tracing()
         .skipif(
@@ -1003,16 +1674,31 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(
-            title="Follow-ups per month", **(params.get("monthly_trend_widget") or {})
-        )
-        .map(argnames=["view", "data"], argvalues=monthly_trend_url)
+        .partial(title="Cumulative findings", **(params.get("cumulative_widget") or {}))
+        .map(argnames=["view", "data"], argvalues=cumulative_url)
     )
 
-    monthly_trend_merged = (
+    cumulative_merged = (
         task(merge_widget_views)
         .validate()
-        .set_task_instance_id("monthly_trend_merged")
+        .set_task_instance_id("cumulative_merged")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(widgets=cumulative_widget, **(params.get("cumulative_merged") or {}))
+        .call()
+    )
+
+    sun_sql = (
+        task(apply_sql_query)
+        .validate()
+        .set_task_instance_id("sun_sql")
         .handle_errors()
         .with_tracing()
         .skipif(
@@ -1023,15 +1709,539 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            widgets=monthly_trend_widget, **(params.get("monthly_trend_merged") or {})
+            query='SELECT "Finding", "Report", "Finding colour" FROM df',
+            columns=None,
+            sanitize=True,
+            **(params.get("sun_sql") or {}),
+        )
+        .mapvalues(argnames=["df"], argvalues=split_findings)
+    )
+
+    sun_coloured = (
+        task(add_rgba_from_hex)
+        .validate()
+        .set_task_instance_id("sun_coloured")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            column="Finding colour",
+            new_column="finding_rgba",
+            missing_hex="#a4a79c",
+            **(params.get("sun_coloured") or {}),
+        )
+        .mapvalues(argnames=["df"], argvalues=sun_sql)
+    )
+
+    sunburst = (
+        task(draw_sunburst_chart)
+        .validate()
+        .set_task_instance_id("sunburst")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            ring_columns=["Finding", "Report"],
+            color_column="finding_rgba",
+            color_ring=0,
+            output_type="html",
+            value_column=None,
+            palette=None,
+            top_n=None,
+            pinned_values=None,
+            other_color=None,
+            expand_other=False,
+            plot_style=None,
+            layout_style=None,
+            **(params.get("sunburst") or {}),
+        )
+        .mapvalues(argnames=["dataframe"], argvalues=sun_coloured)
+    )
+
+    sunburst_url = (
+        task(persist_text)
+        .validate()
+        .set_task_instance_id("sunburst_url")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            filename_suffix="sunburst",
+            **(params.get("sunburst_url") or {}),
+        )
+        .mapvalues(argnames=["text"], argvalues=sunburst)
+    )
+
+    sunburst_widget = (
+        task(create_plot_widget_single_view)
+        .validate()
+        .set_task_instance_id("sunburst_widget")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            title="Findings and report types", **(params.get("sunburst_widget") or {})
+        )
+        .map(argnames=["view", "data"], argvalues=sunburst_url)
+    )
+
+    sunburst_merged = (
+        task(merge_widget_views)
+        .validate()
+        .set_task_instance_id("sunburst_merged")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(widgets=sunburst_widget, **(params.get("sunburst_merged") or {}))
+        .call()
+    )
+
+    trend_config = (
+        task(set_chart_config)
+        .validate()
+        .set_task_instance_id("trend_config")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(**(params.get("trend_config") or {}))
+        .call()
+    )
+
+    trend_style = (
+        task(set_chart_style)
+        .validate()
+        .set_task_instance_id("trend_style")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(**(params.get("trend_style") or {}))
+        .call()
+    )
+
+    chart_interval = (
+        task(get_chart_time_interval)
+        .validate()
+        .set_task_instance_id("chart_interval")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(config=trend_config, **(params.get("chart_interval") or {}))
+        .call()
+    )
+
+    chart_category = (
+        task(get_chart_mode_category_column)
+        .validate()
+        .set_task_instance_id("chart_category")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(config=trend_config, **(params.get("chart_category") or {}))
+        .call()
+    )
+
+    chart_period = (
+        task(get_chart_mode_time_unit)
+        .validate()
+        .set_task_instance_id("chart_period")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(config=trend_config, **(params.get("chart_period") or {}))
+        .call()
+    )
+
+    chart_figures = (
+        task(get_chart_figures)
+        .validate()
+        .set_task_instance_id("chart_figures")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            config=trend_config,
+            style=trend_style,
+            **(params.get("chart_figures") or {}),
         )
         .call()
     )
 
-    hotspot_layer = (
-        task(create_hexagon_layer)
+    chart_barmode = (
+        task(get_style_barmode)
         .validate()
-        .set_task_instance_id("hotspot_layer")
+        .set_task_instance_id("chart_barmode")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(style=trend_style, **(params.get("chart_barmode") or {}))
+        .call()
+    )
+
+    chart_palette = (
+        task(get_style_palette)
+        .validate()
+        .set_task_instance_id("chart_palette")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(style=trend_style, **(params.get("chart_palette") or {}))
+        .call()
+    )
+
+    chart_plot_style = (
+        task(get_style_plot_style)
+        .validate()
+        .set_task_instance_id("chart_plot_style")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(style=trend_style, **(params.get("chart_plot_style") or {}))
+        .call()
+    )
+
+    chart_layout = (
+        task(get_style_layout_style)
+        .validate()
+        .set_task_instance_id("chart_layout")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(style=trend_style, **(params.get("chart_layout") or {}))
+        .call()
+    )
+
+    over_time = (
+        task(draw_chart)
+        .validate()
+        .set_task_instance_id("over_time")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            x_axis="time",
+            figures=chart_figures,
+            time_interval=chart_interval,
+            category=chart_category,
+            time_breakdown=chart_period,
+            barmode=chart_barmode,
+            palette=chart_palette,
+            plot_style=chart_plot_style,
+            layout_style=chart_layout,
+            output_type="html",
+            **(params.get("over_time") or {}),
+        )
+        .mapvalues(argnames=["dataframe"], argvalues=coloured)
+    )
+
+    over_time_url = (
+        task(persist_text)
+        .validate()
+        .set_task_instance_id("over_time_url")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            filename_suffix="over_time",
+            **(params.get("over_time_url") or {}),
+        )
+        .mapvalues(argnames=["text"], argvalues=over_time)
+    )
+
+    over_time_widget = (
+        task(create_plot_widget_single_view)
+        .validate()
+        .set_task_instance_id("over_time_widget")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .partial(title="Over time", **(params.get("over_time_widget") or {}))
+        .map(argnames=["view", "data"], argvalues=over_time_url)
+    )
+
+    over_time_merged = (
+        task(merge_widget_views)
+        .validate()
+        .set_task_instance_id("over_time_merged")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(widgets=over_time_widget, **(params.get("over_time_merged") or {}))
+        .call()
+    )
+
+    all_located = (
+        task(drop_null_geometry)
+        .validate()
+        .set_task_instance_id("all_located")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(gdf=findings, **(params.get("all_located") or {}))
+        .call()
+    )
+
+    hot_grid = (
+        task(create_meshgrid)
+        .validate()
+        .set_task_instance_id("hot_grid")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            auto_scale_or_custom_cell_size={
+                "auto_scale_or_custom": "Customize",
+                "grid_cell_size": 9999,
+            },
+            intersecting_only=True,
+            aoi=all_located,
+            crs="EPSG:3857",
+            **(params.get("hot_grid") or {}),
+        )
+        .call()
+    )
+
+    all_density = (
+        task(calculate_feature_density)
+        .validate()
+        .set_task_instance_id("all_density")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            geodataframe=all_located,
+            meshgrid=hot_grid,
+            geometry_type="point",
+            sum_column=None,
+            **(params.get("all_density") or {}),
+        )
+        .call()
+    )
+
+    used_cells = (
+        task(apply_sql_query)
+        .validate()
+        .set_task_instance_id("used_cells")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            df=all_density,
+            query="SELECT geometry FROM df WHERE density > 0",
+            columns=None,
+            sanitize=True,
+            **(params.get("used_cells") or {}),
+        )
+        .call()
+    )
+
+    hot_density = (
+        task(calculate_feature_density)
+        .validate()
+        .set_task_instance_id("hot_density")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            geometry_type="point",
+            meshgrid=used_cells,
+            sum_column=None,
+            **(params.get("hot_density") or {}),
+        )
+        .mapvalues(argnames=["geodataframe"], argvalues=mapped)
+    )
+
+    hot_classes = (
+        task(apply_sql_query)
+        .validate()
+        .set_task_instance_id("hot_classes")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            query="SELECT geometry, CAST(density AS INTEGER) AS \"Reports\",\n  CASE WHEN density >= 11 THEN '11 or more' WHEN density >= 7 THEN '7 to 10' WHEN density >= 4 THEN '4 to 6'\n       WHEN density >= 2 THEN '2 to 3' ELSE '1' END AS \"Reports per 10 km square\",\n  CASE WHEN density >= 11 THEN '#800026' WHEN density >= 7 THEN '#e31a1c' WHEN density >= 4 THEN '#fd8d3c'\n       WHEN density >= 2 THEN '#feb24c' ELSE '#fed976' END AS hot_hex\nFROM df WHERE density > 0\nORDER BY density",
+            columns=None,
+            sanitize=True,
+            **(params.get("hot_classes") or {}),
+        )
+        .mapvalues(argnames=["df"], argvalues=hot_density)
+    )
+
+    hot_coloured = (
+        task(add_rgba_from_hex)
+        .validate()
+        .set_task_instance_id("hot_coloured")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            column="hot_hex",
+            new_column="hot_rgba",
+            missing_hex="#fed976",
+            **(params.get("hot_coloured") or {}),
+        )
+        .mapvalues(argnames=["df"], argvalues=hot_classes)
+    )
+
+    hot_layer = (
+        task(create_polygon_layer_pydeck)
+        .validate()
+        .set_task_instance_id("hot_layer")
         .handle_errors()
         .with_tracing()
         .skipif(
@@ -1044,40 +2254,23 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         )
         .partial(
             layer_style={
-                "radius": 10000,
-                "extruded": True,
-                "elevation_scale": 250,
-                "coverage": 0.85,
-                "opacity": 0.85,
+                "get_fill_color": "hot_rgba",
+                "stroked": False,
+                "filled": True,
+                "opacity": 0.9,
                 "pickable": True,
-                "auto_highlight": True,
             },
-            zoom=True,
+            legend={
+                "title": "Reports",
+                "label_column": "Reports per 10 km square",
+                "color_column": "hot_rgba",
+            },
+            tooltip_columns=["Reports"],
+            zoom=False,
             data_url=None,
-            legend=None,
-            tooltip_columns=None,
-            **(params.get("hotspot_layer") or {}),
+            **(params.get("hot_layer") or {}),
         )
-        .mapvalues(argnames=["geodataframe"], argvalues=mapped)
-    )
-
-    hotspot_view = (
-        task(view_state_from_gdf_pydeck)
-        .validate()
-        .set_task_instance_id("hotspot_view")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            pitch=45, bearing=15, max_zoom=12, **(params.get("hotspot_view") or {})
-        )
-        .mapvalues(argnames=["gdf"], argvalues=mapped)
+        .mapvalues(argnames=["geodataframe"], argvalues=hot_coloured)
     )
 
     hotspot_parts = (
@@ -1094,8 +2287,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            iterables=[hotspot_layer, hotspot_view],
-            **(params.get("hotspot_parts") or {}),
+            iterables=[hot_layer, findings_view], **(params.get("hotspot_parts") or {})
         )
         .call()
     )
@@ -1118,8 +2310,8 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             static=False,
             max_zoom=19,
             output_type="html",
+            legend_style={"placement": "bottom-right", "title": "Reports"},
             title="",
-            legend_style={"placement": "bottom-right", "format_title": False},
             **(params.get("hotspot_map") or {}),
         )
         .mapvalues(argnames=["geo_layers", "view_state"], argvalues=hotspot_parts)
@@ -1159,7 +2351,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            title="Follow-up hotspots (10 km hexagons, taller = more reports)",
+            title="Follow-up hotspots (reports per 10 km square)",
             **(params.get("hotspot_map_widget") or {}),
         )
         .map(argnames=["view", "data"], argvalues=hotspot_map_url)
@@ -1210,7 +2402,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
                 "Investigation",
                 "Nothing found",
             ],
-            color_column="Finding RGBA",
+            color_column="finding_rgba",
             layout_style={
                 "plot_bgcolor": "#ffffff",
                 "showlegend": True,
@@ -1302,7 +2494,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            query='SELECT "Species", count(*) AS "Carcasses" FROM df\nWHERE "Report" = \'Carcass\' AND "Species" IS NOT NULL\nGROUP BY "Species" ORDER BY "Carcasses" DESC, "Species" LIMIT 12',
+            query='SELECT "Species", count(*) AS "Reports",\n  sum(CASE WHEN "Report" = \'Carcass\' THEN 1 ELSE 0 END) AS "Carcasses",\n  sum(CASE WHEN "Finding" = \'Poisoning\' THEN 1 ELSE 0 END) AS "Poisoned",\n  sum(CASE WHEN "Cause of death" IN (\'Unnatural\', \'Poisoning\') THEN 1 ELSE 0 END) AS "Unnatural deaths",\n  strftime(\'%Y-%m-%d\', max(time)) AS "Latest",\n  round(100.0 * count(*) / sum(count(*)) OVER (), 1) AS "Share (%)"\nFROM df WHERE "Species" <> \'Not recorded\'\nGROUP BY "Species" ORDER BY "Reports" DESC, "Species"',
             columns=None,
             sanitize=True,
             **(params.get("species_counts") or {}),
@@ -1311,7 +2503,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
     )
 
     species_chart = (
-        task(draw_bar_chart)
+        task(draw_table)
         .validate()
         .set_task_instance_id("species_chart")
         .handle_errors()
@@ -1324,25 +2516,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            category="Species",
-            bar_chart_configs=[
-                {
-                    "column": "Carcasses",
-                    "agg_func": "sum",
-                    "label": "Carcasses",
-                    "show_label": True,
-                    "style": {"marker_color": "#2a78d6", "textposition": "outside"},
-                }
-            ],
-            layout_kwargs={
-                "plot_bgcolor": "#ffffff",
-                "showlegend": False,
-                "font_size": 13,
-                "bargap": 0.3,
-                "xaxis": {"title": ""},
-                "yaxis": {"title": "Carcasses"},
+            table_config={
+                "enable_sorting": True,
+                "enable_filtering": True,
+                "enable_download": True,
+                "hide_header": False,
             },
-            output_type="html",
+            columns=None,
             **(params.get("species_chart") or {}),
         )
         .mapvalues(argnames=["dataframe"], argvalues=species_counts)
@@ -1370,7 +2550,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
     )
 
     species_chart_widget = (
-        task(create_plot_widget_single_view)
+        task(create_table_widget_single_view)
         .validate()
         .set_task_instance_id("species_chart_widget")
         .handle_errors()
@@ -1382,7 +2562,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            title="Carcasses by species (top 12)",
+            title="Species at the findings",
             **(params.get("species_chart_widget") or {}),
         )
         .map(argnames=["view", "data"], argvalues=species_chart_url)
@@ -1404,6 +2584,115 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .partial(
             widgets=species_chart_widget, **(params.get("species_chart_merged") or {})
         )
+        .call()
+    )
+
+    year_table_data = (
+        task(crosstab_summary)
+        .validate()
+        .set_task_instance_id("year_table_data")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            index_col="Finding",
+            column_col="Year",
+            margins=True,
+            margins_name="Total",
+            fill_value=0,
+            reset_index=True,
+            value_col=None,
+            aggfunc="count",
+            dropna=True,
+            normalize=False,
+            **(params.get("year_table_data") or {}),
+        )
+        .mapvalues(argnames=["data"], argvalues=coloured)
+    )
+
+    year_table = (
+        task(draw_table)
+        .validate()
+        .set_task_instance_id("year_table")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            table_config={
+                "enable_sorting": True,
+                "enable_filtering": False,
+                "enable_download": True,
+                "hide_header": False,
+            },
+            columns=None,
+            **(params.get("year_table") or {}),
+        )
+        .mapvalues(argnames=["dataframe"], argvalues=year_table_data)
+    )
+
+    year_table_url = (
+        task(persist_text)
+        .validate()
+        .set_task_instance_id("year_table_url")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            filename_suffix="findings_by_year",
+            **(params.get("year_table_url") or {}),
+        )
+        .mapvalues(argnames=["text"], argvalues=year_table)
+    )
+
+    year_table_widget = (
+        task(create_table_widget_single_view)
+        .validate()
+        .set_task_instance_id("year_table_widget")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .partial(title="Findings by year", **(params.get("year_table_widget") or {}))
+        .map(argnames=["view", "data"], argvalues=year_table_url)
+    )
+
+    year_table_merged = (
+        task(merge_widget_views)
+        .validate()
+        .set_task_instance_id("year_table_merged")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(widgets=year_table_widget, **(params.get("year_table_merged") or {}))
         .call()
     )
 
@@ -1444,7 +2733,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         )
         .partial(
             column="Cause colour",
-            new_column="Cause RGBA",
+            new_column="cause_rgba",
             missing_hex="#a4a79c",
             **(params.get("cause_coloured") or {}),
         )
@@ -1466,7 +2755,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         )
         .partial(
             value_column="Cause of death",
-            color_column="Cause RGBA",
+            color_column="cause_rgba",
             plot_style={
                 "textinfo": "percent",
                 "texttemplate": "%{percent:.0%}",
@@ -1751,6 +3040,46 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    findings_csv = (
+        task(persist_grouped_dfs_for_results_download)
+        .validate()
+        .set_task_instance_id("findings_csv")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            grouped_dfs=split_findings,
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            filetypes=["csv"],
+            filename_prefix="vulture_followups",
+            sanitize=True,
+            **(params.get("findings_csv") or {}),
+        )
+        .call()
+    )
+
+    findings_files = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("findings_files")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .partial(files=findings_csv, **(params.get("findings_files") or {}))
+        .call()
+    )
+
     dashboard = (
         task(gather_dashboard)
         .validate()
@@ -1767,23 +3096,33 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .partial(
             details=workflow_details,
             widgets=[
+                glance_merged,
                 followups_tile_merged,
                 carcasses_tile_merged,
                 deaths_tile_merged,
                 poisoning_tile_merged,
                 human_tile_merged,
+                mini_followups_merged,
+                mini_carcasses_merged,
+                mini_deaths_merged,
+                mini_poisoning_merged,
+                mini_human_merged,
                 findings_map_merged,
                 findings_donut_merged,
-                monthly_trend_merged,
+                over_time_merged,
+                cumulative_merged,
+                sunburst_merged,
                 hotspot_map_merged,
                 partner_chart_merged,
                 species_chart_merged,
                 cause_donut_merged,
+                year_table_merged,
                 latest_table_merged,
                 by_type_merged,
             ],
             groupers=groupers,
             time_range=time_range,
+            files=[findings_files],
             **(params.get("dashboard") or {}),
         )
         .call()

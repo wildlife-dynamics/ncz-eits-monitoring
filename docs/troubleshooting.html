@@ -21,36 +21,27 @@
 
   <main>
     <h1>Troubleshooting</h1>
-    <p class="lede">Common issues while configuring, running or changing NCZ Vulture Cluster, and how to resolve them.</p>
+    <p class="lede">Errors you may meet while running or changing NCZ Vulture Cluster, and what to do.</p>
 
-    <h2>Configuration &amp; connections</h2>
+    <h2>Running</h2>
+    <h3>“No data returned from EarthRanger for get_events”</h3>
+    <p>There are no follow-up reports in the time range, or the connection's account can't see them. Widen the range, or check in EarthRanger that the account can read the <em>Vulture Cluster Followup</em> event types.</p>
 
-    <div class="error-block">
-      <p class="symptom">A data source connection fails or times out</p>
-      <p>Check the server URL and credentials in the connection, and that you can sign in to the same server in a browser with them. The account needs API access to the data the workflow asks for.</p>
-    </div>
+    <h3>Group Data with a Spatial row</h3>
+    <p>This workflow doesn't support spatial groups. Use a Category (Partner, Finding, Report type, Species) or a Time row instead.</p>
 
-    <div class="error-block">
-      <p class="symptom">The run returns no data</p>
-      <p>Names typed into the settings (a subject group, an event type) must match the data source exactly, including capitals. Widen the time range if it's short.</p>
-    </div>
+    <h2>Results</h2>
+    <h3>A widget says there's no data</h3>
+    <p>That view has nothing for it, e.g. no carcass with a species in a partner's view, or no report with a location for the maps. The other widgets are still right.</p>
 
-    <h2>Developing</h2>
+    <h3>The numbers don't match the map</h3>
+    <p>Reports without a location count in every number but aren't on the maps. <em>Reports by type</em> → <em>No location</em> says how many.</p>
 
-    <div class="error-block">
-      <p class="symptom">CI says the generated files differ from the committed ones</p>
-      <p>Recompile with <code>./dev/recompile.sh --update</code> and commit the changes in <code>ecoscope-workflows-ncz-vulture-cluster-workflow/</code>.</p>
-    </div>
+    <h3>A new partner shows up as “Other”</h3>
+    <p>The partner is read from the report title's prefix before the first <code>-</code>. Reports whose title has no prefix are counted as <em>Other</em>.</p>
 
-    <div class="error-block">
-      <p class="symptom">CI says VERSION.yaml must be greater than main's</p>
-      <p>Every change needs a new version. <code>--update</code> bumps it: the minor number when the run form is unchanged, the major number when it changed.</p>
-    </div>
-
-    <div class="error-block">
-      <p class="symptom">A test case fails in CI but works locally</p>
-      <p>The CI reads each data source's credentials from the repository's GitHub secrets, named in <code>.github/workflows/test.yml</code>. Add the missing ones under Settings → Secrets and variables → Actions.</p>
-    </div>
+    <h3>Species, causes or flags look empty after NCZ changed an event form</h3>
+    <p>The <em>Classify Findings</em> step reads detail fields by their titles. If a field is renamed in EarthRanger, update the query in EcoBench and recompile.</p>
   </main>
 
   <footer class="site-footer">

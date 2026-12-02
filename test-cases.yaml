@@ -2,3 +2,187 @@ designer-run:
   name: NCZ Vulture Cluster
   description: The values used with ▶ Run in the designer.
   params: {}
+ncz:
+  name: NCZ, all follow-ups
+  description: 'Live run against the NCZ EarthRanger (a client site): every vulture cluster follow-up from January
+    2023 to November 2026. Local only (skipped in CI); its outputs are not for thumbnails, docs or mock recordings.'
+  local_only: true
+  mock_io: false
+  params:
+    workflow_details:
+      name: NCZ Vulture Cluster
+      description: Vulture cluster follow-ups, January 2023 to November 2026.
+    time_range:
+      since: '2023-01-01T00:00:00'
+      until: '2026-11-30T23:59:59'
+      timezone:
+        label: Africa/Lusaka (UTC+02:00)
+        tzCode: Africa/Lusaka
+        name: (UTC+02:00) Lusaka
+        utc: +02:00
+    er_client_name:
+      data_source:
+        name: NCZ
+    groupers:
+      groupers: []
+    trend_config:
+      metrics:
+      - metric: custom
+        display_name: Follow-ups
+        aggregator: sum
+        column: Count
+      time_interval: month
+      mode:
+        mode: category
+        category: Finding
+    trend_style:
+      chart:
+        chart_type: bar
+        barmode: stack
+        show_value_labels: false
+      palette:
+      - '#2a78d6'
+      - '#c98500'
+      - '#d95926'
+      - '#a4a79c'
+      - '#e34948'
+      - '#4a3aa7'
+      - '#199e70'
+      y_axis_title: ''
+ncz-by-partner:
+  name: NCZ, by partner
+  description: Live run against the NCZ EarthRanger (a client site), June 2025 to November 2026, with one dashboard
+    view per partner. Local only (skipped in CI); its outputs are not for thumbnails, docs or mock recordings.
+  local_only: true
+  mock_io: false
+  params:
+    workflow_details:
+      name: NCZ Vulture Cluster by partner
+      description: Vulture cluster follow-ups by partner, June 2025 to November 2026.
+    time_range:
+      since: '2025-06-01T00:00:00'
+      until: '2026-11-30T23:59:59'
+      timezone:
+        label: Africa/Lusaka (UTC+02:00)
+        tzCode: Africa/Lusaka
+        name: (UTC+02:00) Lusaka
+        utc: +02:00
+    er_client_name:
+      data_source:
+        name: NCZ
+    groupers:
+      groupers:
+      - index_name: Partner
+    trend_config:
+      metrics:
+      - metric: custom
+        display_name: Follow-ups
+        aggregator: sum
+        column: Count
+      time_interval: month
+      mode:
+        mode: category
+        category: Finding
+    trend_style:
+      chart:
+        chart_type: bar
+        barmode: stack
+        show_value_labels: false
+      palette:
+      - '#2a78d6'
+      - '#c98500'
+      - '#d95926'
+      - '#a4a79c'
+      - '#e34948'
+      - '#4a3aa7'
+      - '#199e70'
+      y_axis_title: Follow-ups
+ncz-by-species:
+  name: NCZ, by species
+  description: Live run against the NCZ EarthRanger (a client site), June 2025 to November 2026, with one dashboard
+    view per carcass species (reports with no species are the "Not recorded" view). Local only (skipped in CI).
+  local_only: true
+  mock_io: false
+  params:
+    workflow_details:
+      name: NCZ Vulture Cluster by species
+      description: Vulture cluster follow-ups by species, June 2025 to November 2026.
+    time_range:
+      since: '2025-06-01T00:00:00'
+      until: '2026-11-30T23:59:59'
+      timezone:
+        label: Africa/Lusaka (UTC+02:00)
+        tzCode: Africa/Lusaka
+        name: (UTC+02:00) Lusaka
+        utc: +02:00
+    er_client_name:
+      data_source:
+        name: NCZ
+    groupers:
+      groupers:
+      - index_name: Species
+    trend_config:
+      metrics:
+      - metric: custom
+        display_name: Follow-ups
+        aggregator: sum
+        column: Count
+      - metric: custom
+        display_name: Carcasses
+        aggregator: sum
+        column: Carcass
+      - metric: custom
+        display_name: Vulture deaths
+        aggregator: sum
+        column: Vulture deaths
+      time_interval: month
+      mode:
+        mode: metrics
+    trend_style:
+      chart:
+        chart_type: line
+        line_shape: spline
+        line_dash: solid
+        show_markers: true
+      palette: Dark2
+      y_axis_title: ''
+ncz-year-on-year:
+  description: Live run against the NCZ EarthRanger (a client site), all follow-ups, with the Over time chart comparing
+    years month by month. Local only (skipped in CI).
+  local_only: true
+  mock_io: false
+  name: NCZ, year against year
+  params:
+    er_client_name:
+      data_source:
+        name: NCZ
+    groupers:
+      groupers: []
+    time_range:
+      since: '2023-01-01T00:00:00'
+      timezone:
+        label: Africa/Lusaka (UTC+02:00)
+        name: (UTC+02:00) Lusaka
+        tzCode: Africa/Lusaka
+        utc: +02:00
+      until: '2026-11-30T23:59:59'
+    trend_config:
+      metrics:
+      - metric: custom
+        display_name: Follow-ups
+        aggregator: sum
+        column: Count
+      time_interval: month
+      mode:
+        mode: time
+        unit: year
+    trend_style:
+      chart:
+        chart_type: bar
+        barmode: group
+        show_value_labels: true
+      palette: tab10
+      y_axis_title: Follow-ups
+    workflow_details:
+      description: Vulture cluster follow-ups, January 2023 to November 2026.
+      name: NCZ Vulture Cluster

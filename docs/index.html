@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NCZ Vulture Cluster</title>
+  <title>Overview · NCZ Vulture Cluster</title>
   <link rel="stylesheet" href="assets/style.css" />
 </head>
 <body>
@@ -21,31 +21,49 @@
 
   <main>
     <h1>NCZ Vulture Cluster</h1>
-    <p class="lede">A dashboard of vulture cluster follow-ups from the NCZ EarthRanger: what ground and air teams found when they visited clusters flagged by tracked vultures (carcasses, poisoning, vulture deaths, human activity, nests, roosts and bathing points), with headline counts, a findings map, a hotspot map, monthly trends, partner and species breakdowns, and the latest reports.</p>
+    <p class="lede">A dashboard of the vulture cluster follow-ups in the NCZ EarthRanger: what ground and air teams found when they visited the clusters flagged by tracked vultures.</p>
+    <p>It replicates the Eye in the Sky (EITS) dashboard for NCZ's data, using only ecoscope-platform and ecoscope-workflows-ext-custom tasks, so it runs in Ecoscope Desktop. There is no example picture here: the only data it runs on is NCZ's, whose exact carcass, poisoning and nest locations stay out of the docs.</p>
 
+    <h2>Guides</h2>
     <div class="card-grid">
       <a class="card" href="user-guide.html">
         <h3>User Guide</h3>
-        <p>Loading the workflow, connecting its data sources and filling in its settings.</p>
+        <p>Loading the workflow, filling in the run form, and reading the dashboard.</p>
       </a>
       <a class="card" href="technical-guide.html">
         <h3>Technical Guide</h3>
-        <p>Each step of the workflow, the task packages it uses, and how to recompile and test it.</p>
+        <p>How reports become findings, every step, and how to recompile and test.</p>
       </a>
       <a class="card" href="troubleshooting.html">
         <h3>Troubleshooting</h3>
-        <p>Common errors while configuring or running the workflow, and how to resolve them.</p>
+        <p>Errors you may meet while running or changing the workflow.</p>
       </a>
     </div>
 
     <h2>What it does</h2>
+    <ol>
+      <li><strong>Fetches</strong> the follow-up reports in the time range: the nine event types of the <em>Vulture Cluster Followup</em> category.</li>
+      <li><strong>Classifies</strong> each report into one finding, and reads its partner (the title's prefix, e.g. <code>GK-</code>), species, cause of death, number of vulture deaths, status and notes.</li>
+      <li><strong>Splits</strong> the reports into views if you set Group Data (for example one per partner).</li>
+      <li><strong>Builds</strong> a summary line, five headline numbers with monthly charts, two maps, six charts (one you set up on the form) and four tables, gathers them into one dashboard, and adds the reports as a CSV download.</li>
+    </ol>
+
+    <h2>Findings</h2>
     <table>
-      <thead><tr><th>Step</th><th>What it does</th></tr></thead>
-      <tbody><tr><td><strong>Workflow Details</strong></td><td>Add information that will help to differentiate this workflow from another.</td></tr><tr><td><strong>Time Range</strong></td><td>Choose the period of time to analyze.</td></tr><tr><td><strong>Timezone</strong></td><td>Utility function to return the TimezoneInfo object nested in the provided TimeRange in workflow specs</td></tr><tr><td><strong>Data Source</strong></td><td></td></tr><tr><td><strong>Group Data</strong></td><td></td></tr><tr><td><strong>Get Vulture Cluster Follow-ups</strong></td><td>Get events.</td></tr><tr><td><strong>Readable Report Details</strong></td><td>Extracts and processes event details for all events in the DataFrame, resolving enum values from the schema for each event type and mapping keys to titles.</td></tr><tr><td><strong>Local Time</strong></td><td>Converts the listed columns in the df to the timezone provided NOTE: Timezone naive timestamps are ignored Args:     df (AnyDataFrame): The input DataFrame.     timezone (str | datetime.tzinfo | TimezoneInfo): The timezone to convert to     columns (list[str]): List of columns to cast to string.     auto_detect (bool): If True, auto-detect all timezone-aware datetime columns,         ignoring the columns list.</td></tr><tr><td><strong>Classify Findings</strong></td><td>Apply a SQL query to a DataFrame using pandasql.</td></tr><tr><td><strong>Add Temporal Index</strong></td><td></td></tr><tr><td><strong>Split by Group</strong></td><td></td></tr><tr><td><strong>Finding Colours</strong></td><td>Add a column of RGBA tuples derived from a column of hex color strings.</td></tr><tr><td><strong>Headline Numbers</strong></td><td>Apply a SQL query to a DataFrame using pandasql.</td></tr><tr><td><strong>Follow-ups</strong></td><td></td></tr><tr><td><strong>Follow-ups Tile</strong></td><td>Create a single value widget with a single view.</td></tr><tr><td><strong>Merge Follow-ups Tile</strong></td><td>Merge widgets with the same `title` and `widget_type`.</td></tr><tr><td><strong>Carcasses</strong></td><td></td></tr><tr><td><strong>Carcasses Tile</strong></td><td>Create a single value widget with a single view.</td></tr><tr><td><strong>Merge Carcasses Tile</strong></td><td>Merge widgets with the same `title` and `widget_type`.</td></tr><tr><td><strong>Vulture Deaths</strong></td><td></td></tr><tr><td><strong>Vulture Deaths Tile</strong></td><td>Create a single value widget with a single view.</td></tr><tr><td><strong>Merge Vulture Deaths Tile</strong></td><td>Merge widgets with the same `title` and `widget_type`.</td></tr><tr><td><strong>Poisoning Incidents</strong></td><td></td></tr><tr><td><strong>Poisoning Tile</strong></td><td>Create a single value widget with a single view.</td></tr><tr><td><strong>Merge Poisoning Tile</strong></td><td>Merge widgets with the same `title` and `widget_type`.</td></tr><tr><td><strong>Human Activity Sites</strong></td><td></td></tr><tr><td><strong>Human Activity Tile</strong></td><td>Create a single value widget with a single view.</td></tr><tr><td><strong>Merge Human Activity Tile</strong></td><td>Merge widgets with the same `title` and `widget_type`.</td></tr><tr><td><strong>Mapped Reports</strong></td><td></td></tr><tr><td><strong>Base Map</strong></td><td></td></tr><tr><td><strong>Findings Layer</strong></td><td>Creates a scatterplot layer definition based on the provided configuration.</td></tr><tr><td><strong>Draw Findings Map</strong></td><td>Creates a map based on the provided layer definitions and configuration.</td></tr><tr><td><strong>Save Findings Map</strong></td><td>Persist text to a file or cloud storage object.</td></tr><tr><td><strong>Findings Map Widget</strong></td><td>Create a map widget with a single view.</td></tr><tr><td><strong>Merge Findings Map Widget</strong></td><td>Merge widgets with the same `title` and `widget_type`.</td></tr><tr><td><strong>Draw Findings Donut</strong></td><td>Draw a pie chart, or a donut chart when `donut_style.donut` is True.</td></tr><tr><td><strong>Save Findings Donut</strong></td><td>Persist text to a file or cloud storage object.</td></tr><tr><td><strong>Findings Donut Widget</strong></td><td>Create a plot widget with a single view.</td></tr><tr><td><strong>Merge Findings Donut Widget</strong></td><td>Merge widgets with the same `title` and `widget_type`.</td></tr><tr><td><strong>Draw Monthly Trend</strong></td><td>Generates a stacked time series bar chart from the provided params</td></tr><tr><td><strong>Save Monthly Trend</strong></td><td>Persist text to a file or cloud storage object.</td></tr><tr><td><strong>Monthly Trend Widget</strong></td><td>Create a plot widget with a single view.</td></tr><tr><td><strong>Merge Monthly Trend Widget</strong></td><td>Merge widgets with the same `title` and `widget_type`.</td></tr><tr><td><strong>Hotspot Layer</strong></td><td>Creates a hexagon layer definition based on the provided configuration.</td></tr><tr><td><strong>Hotspot View</strong></td><td>Centre the map on the extent of `gdf` at the zoom that fits it, with the given pitch and bearing.</td></tr><tr><td><strong>Pair Hotspot Layer and View</strong></td><td></td></tr><tr><td><strong>Draw Hotspot Map</strong></td><td>Creates a map based on the provided layer definitions and configuration.</td></tr><tr><td><strong>Save Hotspot Map</strong></td><td>Persist text to a file or cloud storage object.</td></tr><tr><td><strong>Hotspot Map Widget</strong></td><td>Create a map widget with a single view.</td></tr><tr><td><strong>Merge Hotspot Map Widget</strong></td><td>Merge widgets with the same `title` and `widget_type`.</td></tr><tr><td><strong>Draw Findings by Partner</strong></td><td>Draw a bar chart in one of four modes.</td></tr><tr><td><strong>Save Findings by Partner</strong></td><td>Persist text to a file or cloud storage object.</td></tr><tr><td><strong>Findings by Partner Widget</strong></td><td>Create a plot widget with a single view.</td></tr><tr><td><strong>Merge Findings by Partner Widget</strong></td><td>Merge widgets with the same `title` and `widget_type`.</td></tr><tr><td><strong>Carcass Species</strong></td><td>Apply a SQL query to a DataFrame using pandasql.</td></tr><tr><td><strong>Draw Carcass Species</strong></td><td>Generates a bar chart from the provided params</td></tr><tr><td><strong>Save Carcass Species</strong></td><td>Persist text to a file or cloud storage object.</td></tr><tr><td><strong>Carcass Species Widget</strong></td><td>Create a plot widget with a single view.</td></tr><tr><td><strong>Merge Carcass Species Widget</strong></td><td>Merge widgets with the same `title` and `widget_type`.</td></tr><tr><td><strong>Causes of Death</strong></td><td>Apply a SQL query to a DataFrame using pandasql.</td></tr><tr><td><strong>Cause Colours</strong></td><td>Add a column of RGBA tuples derived from a column of hex color strings.</td></tr><tr><td><strong>Draw Causes of Death</strong></td><td>Draw a pie chart, or a donut chart when `donut_style.donut` is True.</td></tr><tr><td><strong>Save Causes of Death</strong></td><td>Persist text to a file or cloud storage object.</td></tr><tr><td><strong>Causes of Death Widget</strong></td><td>Create a plot widget with a single view.</td></tr><tr><td><strong>Merge Causes of Death Widget</strong></td><td>Merge widgets with the same `title` and `widget_type`.</td></tr><tr><td><strong>Latest Reports</strong></td><td>Apply a SQL query to a DataFrame using pandasql.</td></tr><tr><td><strong>Draw Latest Reports</strong></td><td>Creates an HTML table of the provided dataframe.</td></tr><tr><td><strong>Save Latest Reports</strong></td><td>Persist text to a file or cloud storage object.</td></tr><tr><td><strong>Latest Reports Widget</strong></td><td>Create a table widget with a single view.</td></tr><tr><td><strong>Merge Latest Reports Widget</strong></td><td>Merge widgets with the same `title` and `widget_type`.</td></tr><tr><td><strong>Reports by Type</strong></td><td>Apply a SQL query to a DataFrame using pandasql.</td></tr><tr><td><strong>Draw Reports by Type</strong></td><td>Creates an HTML table of the provided dataframe.</td></tr><tr><td><strong>Save Reports by Type</strong></td><td>Persist text to a file or cloud storage object.</td></tr><tr><td><strong>Reports by Type Widget</strong></td><td>Create a table widget with a single view.</td></tr><tr><td><strong>Merge Reports by Type Widget</strong></td><td>Merge widgets with the same `title` and `widget_type`.</td></tr><tr><td><strong>Create Dashboard</strong></td><td></td></tr></tbody>
+      <thead><tr><th>Finding</th><th>Which reports</th><th>Colour</th></tr></thead>
+      <tbody>
+        <tr><td>Carcass</td><td><em>Carcass (Found from Vulture Cluster)</em></td><td>blue</td></tr>
+        <tr><td>Poisoning</td><td>A carcass with <em>Signs of Poisoning at Carcass</em> = Yes; a vulture mortality with <em>Cause of Death</em> = Poisoning or <em>Poisoned Bait Source Found</em> = Yes; human activity with <em>Poisons found</em> = Yes</td><td>red</td></tr>
+        <tr><td>Vulture mortality</td><td><em>Mortality of Vulture</em> that isn't poisoning</td><td>purple</td></tr>
+        <tr><td>Human activity</td><td><em>Vulture Human Activity Found</em> (camps, dry racks, snare lines)</td><td>amber</td></tr>
+        <tr><td>Vulture site</td><td>Vulture nest, roost, water-bathing point, supplementary feeding site</td><td>green</td></tr>
+        <tr><td>Investigation</td><td><em>Vulture Cluster Investigation</em></td><td>orange</td></tr>
+        <tr><td>Nothing found</td><td><em>Nothing Found</em></td><td>grey</td></tr>
+      </tbody>
     </table>
 
     <h2>Requirements</h2>
-    <ul><li>Access to a <strong>EarthRanger</strong> data source, set up as a connection</li></ul>
+    <ul><li>An <strong>EarthRanger</strong> connection to NCZ (or a site with the same <em>Vulture Cluster Followup</em> event types and fields), allowed to read those events.</li></ul>
 
     <h2>Get started</h2>
     <p>New to the workflow? Start with the <a href="user-guide.html">User Guide</a>. Running into an error? Check <a href="troubleshooting.html">Troubleshooting</a> first.</p>

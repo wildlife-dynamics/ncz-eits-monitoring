@@ -5,16 +5,16 @@ requires = ["hatchling>=1.18.0,<2", "ruamel.yaml>=0.17.0,<1"]
 build-backend = "hatchling.build"
 
 [project]
-name = "ecoscope-workflows-ncz-vulture-cluster-workflow"
+name = "ecoscope-workflows-ncz-eits-monitoring-workflow"
 dynamic = ["version"]
 requires-python = ">=3.10"
 dependencies = []
 
 [project.scripts]
-ecoscope-workflows-ncz-vulture-cluster-workflow = "ecoscope_workflows_ncz_vulture_cluster_workflow.cli:cli"
+ecoscope-workflows-ncz-eits-monitoring-workflow = "ecoscope_workflows_ncz_eits_monitoring_workflow.cli:cli"
 
 [tool.hatch.metadata.hooks.custom]
 path = "hatch_build.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["ecoscope_workflows_ncz_vulture_cluster_workflow"]
+packages = ["ecoscope_workflows_ncz_eits_monitoring_workflow"]

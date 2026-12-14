@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Troubleshooting · NCZ Vulture Cluster</title>
+  <title>Troubleshooting · NCZ EITS Monitoring</title>
   <link rel="stylesheet" href="assets/style.css" />
 </head>
 <body>
   <header class="site-header">
     <div class="bar">
-      <a class="brand" href="index.html">NCZ Vulture Cluster</a>
+      <a class="brand" href="index.html">NCZ EITS Monitoring</a>
       <nav>
         <a href="index.html">Overview</a>
         <a href="user-guide.html">User Guide</a>
@@ -21,7 +21,7 @@
 
   <main>
     <h1>Troubleshooting</h1>
-    <p class="lede">Errors you may meet while running or changing NCZ Vulture Cluster, and what to do.</p>
+    <p class="lede">Errors you may meet while running or changing NCZ EITS Monitoring, and what to do.</p>
 
     <h2>Running</h2>
     <h3>“No data returned from EarthRanger for get_events”</h3>
@@ -41,11 +41,11 @@
     <p>The partner is read from the report title's prefix before the first <code>-</code>. Reports whose title has no prefix are counted as <em>Other</em>.</p>
 
     <h3>Species, causes or flags look empty after NCZ changed an event form</h3>
-    <p>The <em>Classify Findings</em> step reads detail fields by their titles. If a field is renamed in EarthRanger, update the query in EcoBench and recompile.</p>
+    <p>The <em>Classify Findings</em> step reads detail fields by their titles. If a field is renamed in EarthRanger, update the query in <code>spec.yaml</code> and recompile with <code>./dev/recompile.sh --update</code>.</p>
   </main>
 
   <footer class="site-footer">
-    <p>NCZ Vulture Cluster &middot; Wildlife Dynamics</p>
+    <p>NCZ EITS Monitoring &middot; Wildlife Dynamics</p>
   </footer>
 </body>
 </html>

@@ -1,10 +1,12 @@
-name: NCZ Vulture Cluster
+name: NCZ EITS Monitoring
 author:
 - name: Tevin Temu
   organization: Wildlife Dynamics
   email: tevin@wildlifedynamics.com
-description: 'A dashboard of vulture cluster follow-ups from the NCZ EarthRanger: what ground and air teams found
-  when they visited clusters flagged by tracked vultures (carcasses, poisoning, vulture deaths, human activity,
-  nests, roosts and bathing points), with headline counts, a findings map, a hotspot map, monthly trends, partner
-  and species breakdowns, and the latest reports.'
+description: 'A dashboard of the vulture cluster follow-ups in the NCZ EarthRanger: what ground and air teams found
+  at the clusters flagged by tracked vultures (carcasses, poisoning, vulture deaths, human activity, nests, roosts
+  and bathing points, snares). Headline cards with a monthly trendline, a monthly trend chart you switch between
+  measures, a findings map and a 10 km hotspot grid over country borders, monthly follow-ups by finding, cumulative
+  totals, a findings sunburst, species, cause-of-death and by-year breakdowns, the latest reports, and the reports
+  as a CSV. Can be grouped by partner, finding, report, species or country.'
 citation: []

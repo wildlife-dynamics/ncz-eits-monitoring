@@ -1,4 +1,4 @@
-# NCZ Vulture Cluster
+# NCZ EITS Monitoring
 
 A dashboard of the vulture cluster follow-ups in the NCZ EarthRanger: what ground and air teams found when they
 visited the clusters flagged by tracked vultures. It shows headline counts with monthly trends, a findings map, a
@@ -22,9 +22,9 @@ ecoscope-workflows-ext-custom tasks, so it runs in Ecoscope Desktop.
    |---|---|---|
    | Carcass | *Carcass (Found from Vulture Cluster)* | blue |
    | Poisoning | a carcass with *Signs of Poisoning = Yes*, a vulture mortality with *Cause of Death = Poisoning* or *Poisoned Bait Source Found = Yes*, or human activity with *Poisons found = Yes* | red |
-   | Vulture mortality | *Mortality of Vulture* (not poisoning) | purple |
-   | Human activity | *Vulture Human Activity Found* | amber |
-   | Vulture site | nest, roost, water-bathing point, supplementary feeding site | green |
+   | Vulture mortality | *Mortality of Vulture* (not poisoning) | violet |
+   | Human activity | *Vulture Human Activity Found* | yellow |
+   | Vulture site | nest, roost, water-bathing point, supplementary feeding site | teal |
    | Investigation | *Vulture Cluster Investigation* | orange |
    | Nothing found | *Nothing Found* | grey |
 
@@ -66,7 +66,7 @@ One dashboard with 23 widgets, and a Files section:
 
 ## 1. Load the workflow
 
-In Ecoscope Desktop, add a new workflow template with this repository's URL and pick **NCZ Vulture Cluster** from
+In Ecoscope Desktop, add a new workflow template with this repository's URL and pick **NCZ EITS Monitoring** from
 the list.
 
 ## 2. Fill in the form
@@ -121,11 +121,11 @@ More detail: [docs/user-guide.html](docs/user-guide.html), [docs/technical-guide
 
 ## Developing
 
-This workflow is made in EcoBench (design `ncz_vulture_cluster`). Compiling from EcoBench rewrites `spec.yaml`,
-`metadata.yaml`, `pixi.toml` and `layout.json`; change those in EcoBench, not by hand.
+Edit `spec.yaml` (and `layout.json` for where the dashboard widgets sit), then recompile the package with
+`./dev/recompile.sh --update`.
 
 ```bash
 # run a test case, with the NCZ connection's ECOSCOPE_WORKFLOWS__CONNECTIONS__EARTHRANGER__NCZ__* variables set
-# (all four cases are local_only: they read NCZ, so CI skips them)
-./dev/pytest-cli.sh ncz-vulture-cluster --case ncz --skip-setup
+# (the NCZ cases are local_only: they read NCZ, so CI skips them)
+./dev/pytest-cli.sh ncz-eits-monitoring --case ncz --skip-setup
 ```

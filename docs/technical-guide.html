@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Technical Guide · NCZ Vulture Cluster</title>
+  <title>Technical Guide · NCZ EITS Monitoring</title>
   <link rel="stylesheet" href="assets/style.css" />
 </head>
 <body>
   <header class="site-header">
     <div class="bar">
-      <a class="brand" href="index.html">NCZ Vulture Cluster</a>
+      <a class="brand" href="index.html">NCZ EITS Monitoring</a>
       <nav>
         <a href="index.html">Overview</a>
         <a href="user-guide.html">User Guide</a>
@@ -21,7 +21,7 @@
 
   <main>
     <h1>Technical Guide</h1>
-    <p class="lede">How NCZ Vulture Cluster turns EarthRanger events into a dashboard, and how to change and test it.</p>
+    <p class="lede">How NCZ EITS Monitoring turns EarthRanger events into a dashboard, and how to change and test it.</p>
 
     <h2>Pipeline</h2>
     <ol>
@@ -86,15 +86,15 @@
     </ul>
 
     <h2>Recompiling</h2>
-    <p>The workflow is made in EcoBench (design <code>ncz_vulture_cluster</code>). Compiling from EcoBench rewrites <code>spec.yaml</code>, <code>metadata.yaml</code>, <code>pixi.toml</code> and <code>layout.json</code>; make changes there. Your own test cases in <code>test-cases.yaml</code> and these docs are kept.</p>
+    <p>Edit <code>spec.yaml</code> (and <code>layout.json</code> for where the dashboard widgets sit), then recompile the package with <code>./dev/recompile.sh --update</code>. Your own test cases in <code>test-cases.yaml</code> and these docs are kept.</p>
 
     <h2>Testing</h2>
-    <p>Four live test cases read NCZ and are marked <code>local_only</code>, so CI skips them: <code>ncz</code> (all follow-ups, Jan 2023 – Nov 2026, with the form's default chart settings), <code>ncz-by-partner</code> (Jun 2025 – Nov 2026, one view per partner), <code>ncz-by-species</code> (one view per species; three metrics as smooth lines) and <code>ncz-year-on-year</code> (all follow-ups, years compared month by month). Run one with the NCZ connection's environment variables set:</p>
-    <pre><code>./dev/pytest-cli.sh ncz-vulture-cluster --case ncz --skip-setup</code></pre>
+    <p>The live test cases read NCZ and are marked <code>local_only</code>, so CI skips them: <code>ncz</code> (all follow-ups, Jan 2023 – Nov 2026), <code>ncz-by-partner</code> (Jun 2025 – Nov 2026, one view per partner), <code>ncz-by-species</code> (one view per species), <code>ncz-by-country</code> (one view per country) and <code>ncz-year-on-year</code>. Run one with the NCZ connection's environment variables set:</p>
+    <pre><code>./dev/pytest-cli.sh ncz-eits-monitoring --case ncz --skip-setup</code></pre>
   </main>
 
   <footer class="site-footer">
-    <p>NCZ Vulture Cluster &middot; Wildlife Dynamics</p>
+    <p>NCZ EITS Monitoring &middot; Wildlife Dynamics</p>
   </footer>
 </body>
 </html>

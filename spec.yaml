@@ -1,10 +1,13 @@
-id: ncz_vulture_cluster
+id: ncz_eits_monitoring
 metadata:
-  name: NCZ Vulture Cluster
-  description: 'A dashboard of vulture cluster follow-ups from the NCZ EarthRanger: what ground and air teams found when they
-    visited clusters flagged by tracked vultures (carcasses, poisoning, vulture deaths, human activity, nests, roosts and
-    bathing points), with headline counts, a findings map, a hotspot map, monthly trends, partner and species breakdowns,
-    and the latest reports.'
+  name: NCZ EITS Monitoring
+  description: 'A dashboard of the vulture cluster follow-ups in the NCZ EarthRanger: what ground and air teams found at the
+    clusters flagged by tracked vultures (carcasses, poisoning, vulture deaths, human activity, nests, roosts and bathing
+    points, snares). Headline cards with a monthly trendline, a monthly trend chart you switch between all records, snares,
+    carcasses, vulture deaths and poisoning, a findings map and a 10 km hotspot grid over country borders, monthly follow-ups by
+    finding, cumulative totals, a findings sunburst, species, cause-of-death
+    and by-year breakdowns, the latest reports, and the reports as a CSV. Each report gets the African country it falls
+    in (Natural Earth boundaries), so the dashboard can be grouped by country.'
   maintainers:
   - name: Tevin Temu
     email: tevin@wildlifedynamics.com
@@ -20,8 +23,8 @@ metadata:
     type: map
     description: An interactive map.
   license: BSD-3-Clause
-  repository: https://github.com/wildlife-dynamics/ncz-vulture-cluster
-  documentation: https://wildlife-dynamics.github.io/ncz-vulture-cluster/
+  repository: https://github.com/wildlife-dynamics/ncz-eits-monitoring
+  documentation: https://wildlife-dynamics.github.io/ncz-eits-monitoring/
   readme: README.md
   keywords:
   - vultures
@@ -32,318 +35,27 @@ metadata:
   - events
   - dashboard
   - earthranger
+
 requirements:
 - name: ecoscope-platform
   version: ==2.43.0
   channel: https://repo.prefix.dev/ecoscope-workflows/
+
 - name: ecoscope-workflows-ext-custom
-  version: ==0.2.6
+  version: "0.3.3.*"
   channel: https://repo.prefix.dev/ecoscope-workflows-custom/
+
 - name: pydeck
   version: ==0.9.2
   channel: conda-forge
+
+- name: setuptools
+  version: <=81.0.0
+  channel: conda-forge
+
 rjsf-overrides:
   properties:
     groupers.properties.groupers.title: ' '
-    Over Time Chart.properties.trend_config.title: ''
-    Over Time Chart.properties.trend_config.properties.metrics:
-      type: array
-      title: Metrics
-      minItems: 1
-      description: What to count in each period. Keep one when Compares is Category or Time; add more to draw them side by
-        side.
-      default:
-      - metric: custom
-        display_name: Follow-ups
-        aggregator: sum
-        column: Count
-      items:
-        type: object
-        title: Metric
-        oneOf:
-        - title: Follow-ups
-          type: object
-          properties:
-            metric:
-              type: string
-              const: custom
-              default: custom
-            display_name:
-              type: string
-              const: Follow-ups
-              default: Follow-ups
-            aggregator:
-              type: string
-              const: sum
-              default: sum
-            column:
-              type: string
-              const: Count
-              default: Count
-          required:
-          - metric
-          - display_name
-          - aggregator
-          - column
-        - title: Carcasses
-          type: object
-          properties:
-            metric:
-              type: string
-              const: custom
-              default: custom
-            display_name:
-              type: string
-              const: Carcasses
-              default: Carcasses
-            aggregator:
-              type: string
-              const: sum
-              default: sum
-            column:
-              type: string
-              const: Carcass
-              default: Carcass
-          required:
-          - metric
-          - display_name
-          - aggregator
-          - column
-        - title: Vulture deaths
-          type: object
-          properties:
-            metric:
-              type: string
-              const: custom
-              default: custom
-            display_name:
-              type: string
-              const: Vulture deaths
-              default: Vulture deaths
-            aggregator:
-              type: string
-              const: sum
-              default: sum
-            column:
-              type: string
-              const: Vulture deaths
-              default: Vulture deaths
-          required:
-          - metric
-          - display_name
-          - aggregator
-          - column
-        - title: Poisoning incidents
-          type: object
-          properties:
-            metric:
-              type: string
-              const: custom
-              default: custom
-            display_name:
-              type: string
-              const: Poisoning incidents
-              default: Poisoning incidents
-            aggregator:
-              type: string
-              const: sum
-              default: sum
-            column:
-              type: string
-              const: Poisoning
-              default: Poisoning
-          required:
-          - metric
-          - display_name
-          - aggregator
-          - column
-        - title: Human activity sites
-          type: object
-          properties:
-            metric:
-              type: string
-              const: custom
-              default: custom
-            display_name:
-              type: string
-              const: Human activity sites
-              default: Human activity sites
-            aggregator:
-              type: string
-              const: sum
-              default: sum
-            column:
-              type: string
-              const: Human activity
-              default: Human activity
-          required:
-          - metric
-          - display_name
-          - aggregator
-          - column
-    Over Time Chart.properties.trend_config.properties.time_interval.default: month
-    Over Time Chart.properties.trend_config.allOf:
-    - if:
-        properties:
-          mode:
-            properties:
-              mode:
-                enum:
-                - category
-                - time
-            required:
-            - mode
-        required:
-        - mode
-      then:
-        properties:
-          metrics:
-            maxItems: 1
-    Over Time Chart.properties.trend_config.properties.mode:
-      type: object
-      title: ''
-      properties:
-        mode:
-          type: string
-          title: Compares
-          default: category
-          description: 'What each colour is: one per metric, the metric split by a category, or one per year (or month) laid
-            over each other.'
-          oneOf:
-          - const: metrics
-            title: Metrics
-          - const: category
-            title: Category
-          - const: time
-            title: Time (year against year)
-        category:
-          type: string
-          title: Category
-          default: Finding
-          oneOf:
-          - const: Finding
-            title: Finding
-          - const: Partner
-            title: Partner
-          - const: Report
-            title: Report type
-          - const: Species
-            title: Species
-          description: 'Used when Compares is Category: one colour per value of this.'
-      allOf:
-      - if:
-          properties:
-            mode:
-              const: time
-        then:
-          properties:
-            unit:
-              type: string
-              title: Period
-              default: year
-              description: One colour per period. The Time Interval must be smaller, e.g. Month to compare years.
-              oneOf:
-              - const: year
-                title: Years
-              - const: month
-                title: Months
-    Over Time Chart.properties.trend_style.title: ''
-    Over Time Chart.properties.trend_style.properties.palette.anyOf:
-    - type: array
-      title: Finding colours
-      items:
-        type: string
-      default:
-      - '#2a78d6'
-      - '#c98500'
-      - '#d95926'
-      - '#a4a79c'
-      - '#e34948'
-      - '#4a3aa7'
-      - '#199e70'
-    - type: string
-      title: Color Map
-      oneOf:
-      - const: tab10
-        title: tab10
-      - const: Set2
-        title: Set2
-      - const: Dark2
-        title: Dark2
-      - const: Paired
-        title: Paired
-      - const: viridis
-        title: viridis
-    Over Time Chart.properties.trend_style.properties.palette.default:
-    - '#2a78d6'
-    - '#c98500'
-    - '#d95926'
-    - '#a4a79c'
-    - '#e34948'
-    - '#4a3aa7'
-    - '#199e70'
-    Over Time Chart.properties.trend_style.properties.chart:
-      allOf:
-      - if:
-          properties:
-            chart_type:
-              const: line
-        then:
-          properties:
-            line_shape:
-              type: string
-              title: Line Shape
-              default: linear
-              description: Straight segments between points, or a smoothed curve.
-              oneOf:
-              - const: linear
-                title: Straight
-              - const: spline
-                title: Smooth
-            line_dash:
-              type: string
-              title: Line Style
-              default: solid
-              description: Draw the lines solid, dashed or dotted.
-              oneOf:
-              - const: solid
-                title: Solid
-              - const: dash
-                title: Dashed
-              - const: dot
-                title: Dotted
-            show_markers:
-              type: boolean
-              title: Mark each data point on the line
-              default: true
-      default: null
-      properties:
-        chart_type:
-          type: string
-          title: Chart Type
-          default: bar
-          description: Render the trend as bars or lines.
-          oneOf:
-          - const: bar
-            title: Bar
-          - const: line
-            title: Line
-        barmode:
-          type: string
-          title: Bar Mode
-          default: stack
-          description: For bar charts. Stacked piles the colours up; Grouped puts them side by side.
-          oneOf:
-          - const: group
-            title: Grouped
-          - const: stack
-            title: Stacked
-        show_value_labels:
-          type: boolean
-          title: Show value labels on bars
-          default: false
-      title: ''
-      type: object
   $defs:
     ValueGrouper.properties.index_name.oneOf:
     - const: Partner
@@ -354,89 +66,44 @@ rjsf-overrides:
       title: Report type
     - const: Species
       title: Species
-  uiSchema:
-    Over Time Chart.trend_config.metrics.items.oneOf:
-    - ui:options:
-        label: false
-      metric:
-        ui:widget: hidden
-      display_name:
-        ui:widget: hidden
-      aggregator:
-        ui:widget: hidden
-      column:
-        ui:widget: hidden
-    - ui:options:
-        label: false
-      metric:
-        ui:widget: hidden
-      display_name:
-        ui:widget: hidden
-      aggregator:
-        ui:widget: hidden
-      column:
-        ui:widget: hidden
-    - ui:options:
-        label: false
-      metric:
-        ui:widget: hidden
-      display_name:
-        ui:widget: hidden
-      aggregator:
-        ui:widget: hidden
-      column:
-        ui:widget: hidden
-    - ui:options:
-        label: false
-      metric:
-        ui:widget: hidden
-      display_name:
-        ui:widget: hidden
-      aggregator:
-        ui:widget: hidden
-      column:
-        ui:widget: hidden
-    - ui:options:
-        label: false
-      metric:
-        ui:widget: hidden
-      display_name:
-        ui:widget: hidden
-      aggregator:
-        ui:widget: hidden
-      column:
-        ui:widget: hidden
-    ui:order:
-    - workflow_details
-    - time_range
-    - groupers
-    - er_client_name
-    - Over Time Chart
+    - const: Country
+      title: Country
+      
 task-instance-defaults:
   skipif:
     conditions:
     - any_is_empty_df
     - any_dependency_skipped
+
 workflow:
 - name: Workflow Details
   id: workflow_details
   task: set_workflow_details
+
+- name: Data Source
+  id: er_client_name
+  task: set_er_connection
+
 - name: Time Range
   id: time_range
   task: set_time_range
   partial:
     time_format: '%d %b %Y %H:%M:%S %Z'
+
 - name: Timezone
   id: get_timezone
   task: get_timezone_from_time_range
   partial:
     time_range: ${{ workflow.time_range.return }}
-- name: Data Source
-  id: er_client_name
-  task: set_er_connection
+
 - name: Group Data
   id: groupers
   task: set_groupers
+
+- name: Base Map Layers
+  id: base_map
+  task: set_base_maps
+
 - name: Get Vulture Cluster Follow-ups
   id: followups
   task: get_events
@@ -470,6 +137,7 @@ workflow:
     include_related_events: false
     include_display_values: true
     force_point_geometry: true
+
 - name: Readable Report Details
   id: titled_details
   task: process_events_details
@@ -486,48 +154,124 @@ workflow:
     timezone: ${{ workflow.get_timezone.return }}
     columns:
     - time
+
+- name: Download Country Boundaries
+  id: countries_file
+  task: download_file_from_url
+  partial:
+    url: https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_0_countries.geojson
+    output_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
+    retries: 3
+    overwrite_existing: true
+    unzip: false
+
+- name: Load Country Boundaries
+  id: countries_raw
+  task: load_df
+  partial:
+    file_path: ${{ workflow.countries_file.return }}
+    layer: null
+    deserialize_json: false
+
+- name: African Countries
+  id: countries
+  task: apply_sql_query
+  partial:
+    df: ${{ workflow.countries_raw.return }}
+    query: SELECT CASE WHEN NAME LIKE '%.%' THEN NAME_LONG ELSE NAME END AS "Country", geometry FROM df WHERE REGION_UN = 'Africa'
+    columns: null
+    sanitize: true
+
+- name: Country of Each Report
+  id: with_country
+  task: spatial_join
+  partial:
+    left_df: ${{ workflow.local_time.return }}
+    right_df: ${{ workflow.countries.return }}
+    how: left
+    predicate: intersects
+
+- name: One Row per Report
+  id: one_per_report
+  task: dedupe_by_column
+  partial:
+    df: ${{ workflow.with_country.return }}
+    column: id
+
 - name: Classify Findings
   id: findings
   task: apply_sql_query
   partial:
-    df: ${{ workflow.local_time.return }}
-    query: "SELECT id, time, geometry, \"Partner\", \"Finding\", \"Report\", \"Species\", \"Cause of death\", \"Vulture deaths\"\
-      ,\n  \"Active nest\", \"Status\", \"Mapped\", \"Notes\", \"Serial\", 1 AS \"Count\",\n  CASE WHEN \"Report\" = 'Carcass'\
-      \ THEN 1 ELSE 0 END AS \"Carcass\",\n  CASE WHEN \"Finding\" = 'Poisoning' THEN 1 ELSE 0 END AS \"Poisoning\",\n  CASE\
-      \ WHEN \"Report\" = 'Human activity' THEN 1 ELSE 0 END AS \"Human activity\",\n  strftime('%Y', time) AS \"Year\",\n\
-      \  CASE \"Finding\" WHEN 'Carcass' THEN '#2a78d6' WHEN 'Poisoning' THEN '#e34948'\n    WHEN 'Vulture mortality' THEN\
-      \ '#4a3aa7' WHEN 'Human activity' THEN '#c98500'\n    WHEN 'Vulture site' THEN '#199e70' WHEN 'Investigation' THEN '#d95926'\
-      \ ELSE '#a4a79c' END AS \"Finding colour\"\nFROM (SELECT id, time, geometry, serial_number AS \"Serial\",\n  CASE WHEN\
-      \ instr(title, '-') > 1 THEN upper(trim(substr(title, 1, instr(title, '-') - 1))) ELSE 'Other' END AS \"Partner\",\n\
-      \  CASE\n    WHEN event_type = 'vulture_mortality'\n         AND (lower(coalesce(json_extract(event_details, '$.\"Cause\
-      \ of Death\"'), '')) = 'poisoning'\n              OR json_extract(event_details, '$.\"Poisoned Bait Source Found\"')\
-      \ = 'Yes') THEN 'Poisoning'\n    WHEN event_type = 'carcass_from_vulture_cluster'\n         AND json_extract(event_details,\
-      \ '$.\"Signs of Poisoning at Carcass\"') = 'Yes' THEN 'Poisoning'\n    WHEN event_type = 'vulture_human_activity'\n\
-      \         AND json_extract(event_details, '$.\"Poisons found\"') = 'Yes' THEN 'Poisoning'\n    WHEN event_type = 'carcass_from_vulture_cluster'\
-      \ THEN 'Carcass'\n    WHEN event_type = 'vulture_mortality' THEN 'Vulture mortality'\n    WHEN event_type = 'vulture_human_activity'\
-      \ THEN 'Human activity'\n    WHEN event_type IN ('vulture_nest', 'vulture_roost', 'vulture_bathing_point', 'vulture_feeding_site')\
-      \ THEN 'Vulture site'\n    WHEN event_type = 'vulture_cluster_investigation_rep' THEN 'Investigation'\n    ELSE 'Nothing\
-      \ found'\n  END AS \"Finding\",\n  CASE event_type\n    WHEN 'carcass_from_vulture_cluster' THEN 'Carcass'\n    WHEN\
-      \ 'vulture_mortality' THEN 'Vulture mortality'\n    WHEN 'vulture_human_activity' THEN 'Human activity'\n    WHEN 'vulture_nest'\
-      \ THEN 'Nest'\n    WHEN 'vulture_roost' THEN 'Roost'\n    WHEN 'vulture_bathing_point' THEN 'Water-bathing point'\n\
-      \    WHEN 'vulture_feeding_site' THEN 'Feeding site'\n    WHEN 'vulture_cluster_investigation_rep' THEN 'Investigation'\n\
-      \    ELSE 'Nothing found'\n  END AS \"Report\",\n  CASE\n    WHEN trim(coalesce(json_extract(event_details, '$.\"Species\"\
-      '), '')) = '' THEN 'Not recorded'\n    WHEN lower(trim(json_extract(event_details, '$.\"Species\"'))) IN ('elephant',\
-      \ 'african elephant') THEN 'African elephant'\n    WHEN lower(trim(json_extract(event_details, '$.\"Species\"'))) IN\
-      \ ('buffalo', 'african buffalo') THEN 'African buffalo'\n    WHEN lower(trim(json_extract(event_details, '$.\"Species\"\
-      '))) = 'forest elephant' THEN 'Forest elephant'\n    ELSE trim(json_extract(event_details, '$.\"Species\"'))\n  END\
-      \ AS \"Species\",\n  CASE WHEN trim(coalesce(json_extract(event_details, '$.\"Cause of Death\"'), '')) = '' THEN NULL\n\
-      \       ELSE json_extract(event_details, '$.\"Cause of Death\"') END AS \"Cause of death\",\n  CASE WHEN event_type\
-      \ = 'vulture_mortality'\n       THEN max(coalesce(CAST(nullif(json_extract(event_details, '$.\"How many Vulture Deaths\"\
-      '), '') AS INTEGER), 1), 1)\n       ELSE 0 END AS \"Vulture deaths\",\n  CASE WHEN event_type = 'vulture_nest' AND json_extract(event_details,\
-      \ '$.\"Active\"') = 'Yes' THEN 1 ELSE 0 END AS \"Active nest\",\n  CASE state WHEN 'resolved' THEN 'Resolved' WHEN 'active'\
-      \ THEN 'Active' ELSE 'New' END AS \"Status\",\n  CASE WHEN geometry IS NULL THEN 'No' ELSE 'Yes' END AS \"Mapped\",\n\
-      \  substr(trim(coalesce(\n    nullif(json_extract(event_details, '$.\"Carcass Notes\"'), ''),\n    nullif(json_extract(event_details,\
-      \ '$.\"Mortality of Vulture Notes\"'), ''),\n    nullif(json_extract(event_details, '$.\"General Notes\"'), ''),\n \
-      \   nullif(json_extract(event_details, '$.\"Feeding Site Notes\"'), ''),\n    nullif(json_extract(event_details, '$.\"\
-      Comments:\"'), ''),\n    '')), 1, 220) AS \"Notes\"\nFROM df)\nORDER BY time"
+    df: ${{ workflow.one_per_report.return }}
+    query: |-
+      SELECT id, time, geometry, "Partner", "Finding", "Report", "Species", "Cause of death", "Vulture deaths",
+        "Active nest", "Status", "Mapped", "Notes", "Serial", "Country", "Snare", 1 AS "Count",
+        CASE WHEN "Report" = 'Carcass' THEN 1 ELSE 0 END AS "Carcass",
+        CASE WHEN "Finding" = 'Poisoning' THEN 1 ELSE 0 END AS "Poisoning",
+        CASE WHEN "Report" = 'Human activity' THEN 1 ELSE 0 END AS "Human activity",
+        strftime('%Y', time) AS "Year",
+        CASE "Finding" WHEN 'Carcass' THEN '#257de0' WHEN 'Poisoning' THEN '#ec4647'
+          WHEN 'Vulture mortality' THEN '#6a4ce2' WHEN 'Human activity' THEN '#f2a600'
+          WHEN 'Vulture site' THEN '#00b894' WHEN 'Investigation' THEN '#f47230' ELSE '#9e9e9e' END AS "Finding colour"
+      FROM (SELECT id, time, geometry, serial_number AS "Serial",
+        CASE WHEN instr(title, '-') > 1 THEN upper(trim(substr(title, 1, instr(title, '-') - 1))) ELSE 'Other' END AS "Partner",
+        coalesce("Country", CASE WHEN geometry IS NULL THEN 'Not mapped' ELSE 'Outside Africa' END) AS "Country",
+        CASE WHEN json_extract(event_details, '$."Snare Line"') = 'Yes'
+               OR lower(coalesce(json_extract(event_details, '$."Cause of Death"'), '')) LIKE '%snare%'
+             THEN 1 ELSE 0 END AS "Snare",
+        CASE
+          WHEN event_type = 'vulture_mortality'
+               AND (lower(coalesce(json_extract(event_details, '$."Cause of Death"'), '')) = 'poisoning'
+                    OR json_extract(event_details, '$."Poisoned Bait Source Found"') = 'Yes') THEN 'Poisoning'
+          WHEN event_type = 'carcass_from_vulture_cluster'
+               AND json_extract(event_details, '$."Signs of Poisoning at Carcass"') = 'Yes' THEN 'Poisoning'
+          WHEN event_type = 'vulture_human_activity'
+               AND json_extract(event_details, '$."Poisons found"') = 'Yes' THEN 'Poisoning'
+          WHEN event_type = 'carcass_from_vulture_cluster' THEN 'Carcass'
+          WHEN event_type = 'vulture_mortality' THEN 'Vulture mortality'
+          WHEN event_type = 'vulture_human_activity' THEN 'Human activity'
+          WHEN event_type IN ('vulture_nest', 'vulture_roost', 'vulture_bathing_point', 'vulture_feeding_site') THEN 'Vulture site'
+          WHEN event_type = 'vulture_cluster_investigation_rep' THEN 'Investigation'
+          ELSE 'Nothing found'
+        END AS "Finding",
+        CASE event_type
+          WHEN 'carcass_from_vulture_cluster' THEN 'Carcass'
+          WHEN 'vulture_mortality' THEN 'Vulture mortality'
+          WHEN 'vulture_human_activity' THEN 'Human activity'
+          WHEN 'vulture_nest' THEN 'Nest'
+          WHEN 'vulture_roost' THEN 'Roost'
+          WHEN 'vulture_bathing_point' THEN 'Water-bathing point'
+          WHEN 'vulture_feeding_site' THEN 'Feeding site'
+          WHEN 'vulture_cluster_investigation_rep' THEN 'Investigation'
+          ELSE 'Nothing found'
+        END AS "Report",
+        CASE
+          WHEN trim(coalesce(json_extract(event_details, '$."Species"'), '')) = '' THEN 'Not recorded'
+          WHEN lower(trim(json_extract(event_details, '$."Species"'))) IN ('elephant', 'african elephant') THEN 'African elephant'
+          WHEN lower(trim(json_extract(event_details, '$."Species"'))) IN ('buffalo', 'african buffalo') THEN 'African buffalo'
+          WHEN lower(trim(json_extract(event_details, '$."Species"'))) = 'forest elephant' THEN 'Forest elephant'
+          ELSE trim(json_extract(event_details, '$."Species"'))
+        END AS "Species",
+        CASE WHEN trim(coalesce(json_extract(event_details, '$."Cause of Death"'), '')) = '' THEN NULL
+             ELSE json_extract(event_details, '$."Cause of Death"') END AS "Cause of death",
+        CASE WHEN event_type = 'vulture_mortality'
+             THEN max(coalesce(CAST(nullif(json_extract(event_details, '$."How many Vulture Deaths"'), '') AS INTEGER), 1), 1)
+             ELSE 0 END AS "Vulture deaths",
+        CASE WHEN event_type = 'vulture_nest' AND json_extract(event_details, '$."Active"') = 'Yes' THEN 1 ELSE 0 END AS "Active nest",
+        CASE state WHEN 'resolved' THEN 'Resolved' WHEN 'active' THEN 'Active' ELSE 'New' END AS "Status",
+        CASE WHEN geometry IS NULL THEN 'No' ELSE 'Yes' END AS "Mapped",
+        substr(trim(coalesce(
+          nullif(json_extract(event_details, '$."Carcass Notes"'), ''),
+          nullif(json_extract(event_details, '$."Mortality of Vulture Notes"'), ''),
+          nullif(json_extract(event_details, '$."General Notes"'), ''),
+          nullif(json_extract(event_details, '$."Feeding Site Notes"'), ''),
+          nullif(json_extract(event_details, '$."Comments:"'), ''),
+          '')), 1, 220) AS "Notes"
+      FROM df)
+      ORDER BY time
     columns: null
     sanitize: true
+
 - name: Add Temporal Index
   id: temporal_index
   task: add_temporal_index
@@ -537,23 +281,26 @@ workflow:
     groupers: ${{ workflow.groupers.return }}
     cast_to_datetime: true
     format: mixed
+
 - name: Split by Group
   id: split_findings
   task: split_groups
   partial:
     df: ${{ workflow.temporal_index.return }}
     groupers: ${{ workflow.groupers.return }}
+
 - name: Finding Colours
   id: coloured
   task: add_rgba_from_hex
   partial:
     column: Finding colour
     new_column: finding_rgba
-    missing_hex: '#a4a79c'
+    missing_hex: '#9e9e9e'
   mapvalues:
     argnames:
     - df
     argvalues: ${{ workflow.split_findings.return }}
+
 - name: At a Glance
   id: glance_sql
   task: apply_sql_query
@@ -567,6 +314,7 @@ workflow:
     argnames:
     - df
     argvalues: ${{ workflow.split_findings.return }}
+
 - name: At a Glance Text
   id: glance_text
   task: get_first_column_value
@@ -576,6 +324,7 @@ workflow:
     argnames:
     - df
     argvalues: ${{ workflow.glance_sql.return }}
+
 - name: At a Glance Widget
   id: glance_widget
   task: create_text_widget_single_view
@@ -589,459 +338,412 @@ workflow:
     - view
     - data
     argvalues: ${{ workflow.glance_text.return }}
+
 - name: Merge At a Glance Widget
   id: glance_merged
   task: merge_widget_views
   partial:
     widgets: ${{ workflow.glance_widget.return }}
-- name: Headline Numbers
-  id: headline
-  task: apply_sql_query
+
+- name: Draw Cluster follow-ups Card
+  id: card_followups
+  task: draw_trendline_card
   partial:
-    query: "SELECT count(*) AS \"Follow-ups\",\n  sum(CASE WHEN \"Report\" = 'Carcass' THEN 1 ELSE 0 END) AS \"Carcasses\"\
-      ,\n  sum(\"Vulture deaths\") AS \"Vulture deaths\",\n  sum(CASE WHEN \"Finding\" = 'Poisoning' THEN 1 ELSE 0 END) AS\
-      \ \"Poisoning\",\n  sum(CASE WHEN \"Report\" = 'Human activity' THEN 1 ELSE 0 END) AS \"Human activity\"\nFROM df"
-    columns: null
-    sanitize: true
+    time_column: time
+    agg_function: count
+    value_column: null
+    time_range: ${{ workflow.time_range.return }}
+    time_frequency: Month
+    category_column: null
+    category_values: null
+    comparison: null
+    previous_dataframe: null
+    direction: neutral
+    original_unit: null
+    new_unit: null
+    caption: null
+    color: '#4b4f58'
+    decimal_places: 0
+    output_type: html
   mapvalues:
     argnames:
-    - df
-    argvalues: ${{ workflow.split_findings.return }}
-- name: Follow-ups
-  id: n_followups
-  task: dataframe_column_sum
+    - dataframe
+    argvalues: ${{ workflow.coloured.return }}
+
+- name: Save Cluster follow-ups Card
+  id: card_followups_url
+  task: persist_text
   partial:
-    column_name: Follow-ups
+    root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
+    filename_suffix: card_followups
   mapvalues:
     argnames:
-    - df
-    argvalues: ${{ workflow.headline.return }}
-- name: Follow-ups Tile
-  id: followups_tile
-  task: create_single_value_widget_single_view
+    - text
+    argvalues: ${{ workflow.card_followups.return }}
+
+- name: Cluster follow-ups Card Widget
+  id: card_followups_widget
+  task: create_plot_widget_single_view
   skipif:
     conditions:
     - never
   partial:
     title: Cluster follow-ups
-    decimal_places: 0
   map:
     argnames:
     - view
     - data
-    argvalues: ${{ workflow.n_followups.return }}
-- name: Merge Follow-ups Tile
-  id: followups_tile_merged
+    argvalues: ${{ workflow.card_followups_url.return }}
+
+- name: Merge Cluster follow-ups Card Widget
+  id: card_followups_merged
   task: merge_widget_views
   partial:
-    widgets: ${{ workflow.followups_tile.return }}
-- name: Carcasses
-  id: n_carcasses
-  task: dataframe_column_sum
+    widgets: ${{ workflow.card_followups_widget.return }}
+
+- name: Draw Carcasses found Card
+  id: card_carcasses
+  task: draw_trendline_card
   partial:
-    column_name: Carcasses
+    time_column: time
+    agg_function: sum
+    value_column: Carcass
+    time_range: ${{ workflow.time_range.return }}
+    time_frequency: Month
+    category_column: null
+    category_values: null
+    comparison: null
+    previous_dataframe: null
+    direction: down_is_good
+    original_unit: null
+    new_unit: null
+    caption: null
+    color: '#257de0'
+    decimal_places: 0
+    output_type: html
   mapvalues:
     argnames:
-    - df
-    argvalues: ${{ workflow.headline.return }}
-- name: Carcasses Tile
-  id: carcasses_tile
-  task: create_single_value_widget_single_view
+    - dataframe
+    argvalues: ${{ workflow.coloured.return }}
+
+- name: Save Carcasses found Card
+  id: card_carcasses_url
+  task: persist_text
+  partial:
+    root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
+    filename_suffix: card_carcasses
+  mapvalues:
+    argnames:
+    - text
+    argvalues: ${{ workflow.card_carcasses.return }}
+
+- name: Carcasses found Card Widget
+  id: card_carcasses_widget
+  task: create_plot_widget_single_view
   skipif:
     conditions:
     - never
   partial:
     title: Carcasses found
-    decimal_places: 0
   map:
     argnames:
     - view
     - data
-    argvalues: ${{ workflow.n_carcasses.return }}
-- name: Merge Carcasses Tile
-  id: carcasses_tile_merged
+    argvalues: ${{ workflow.card_carcasses_url.return }}
+
+- name: Merge Carcasses found Card Widget
+  id: card_carcasses_merged
   task: merge_widget_views
   partial:
-    widgets: ${{ workflow.carcasses_tile.return }}
-- name: Vulture Deaths
-  id: n_vulture_deaths
-  task: dataframe_column_sum
+    widgets: ${{ workflow.card_carcasses_widget.return }}
+
+- name: Draw Vulture deaths Card
+  id: card_deaths
+  task: draw_trendline_card
   partial:
-    column_name: Vulture deaths
+    time_column: time
+    agg_function: sum
+    value_column: Vulture deaths
+    time_range: ${{ workflow.time_range.return }}
+    time_frequency: Month
+    category_column: null
+    category_values: null
+    comparison: null
+    previous_dataframe: null
+    direction: down_is_good
+    original_unit: null
+    new_unit: null
+    caption: null
+    color: '#6a4ce2'
+    decimal_places: 0
+    output_type: html
   mapvalues:
     argnames:
-    - df
-    argvalues: ${{ workflow.headline.return }}
-- name: Vulture Deaths Tile
-  id: deaths_tile
-  task: create_single_value_widget_single_view
+    - dataframe
+    argvalues: ${{ workflow.coloured.return }}
+
+- name: Save Vulture deaths Card
+  id: card_deaths_url
+  task: persist_text
+  partial:
+    root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
+    filename_suffix: card_deaths
+  mapvalues:
+    argnames:
+    - text
+    argvalues: ${{ workflow.card_deaths.return }}
+
+- name: Vulture deaths Card Widget
+  id: card_deaths_widget
+  task: create_plot_widget_single_view
   skipif:
     conditions:
     - never
   partial:
     title: Vulture deaths
-    decimal_places: 0
   map:
     argnames:
     - view
     - data
-    argvalues: ${{ workflow.n_vulture_deaths.return }}
-- name: Merge Vulture Deaths Tile
-  id: deaths_tile_merged
+    argvalues: ${{ workflow.card_deaths_url.return }}
+
+- name: Merge Vulture deaths Card Widget
+  id: card_deaths_merged
   task: merge_widget_views
   partial:
-    widgets: ${{ workflow.deaths_tile.return }}
-- name: Poisoning Incidents
-  id: n_poisoning
-  task: dataframe_column_sum
+    widgets: ${{ workflow.card_deaths_widget.return }}
+
+- name: Draw Poisoning incidents Card
+  id: card_poisoning
+  task: draw_trendline_card
   partial:
-    column_name: Poisoning
+    time_column: time
+    agg_function: sum
+    value_column: Poisoning
+    time_range: ${{ workflow.time_range.return }}
+    time_frequency: Month
+    category_column: null
+    category_values: null
+    comparison: null
+    previous_dataframe: null
+    direction: down_is_good
+    original_unit: null
+    new_unit: null
+    caption: null
+    color: '#ec4647'
+    decimal_places: 0
+    output_type: html
   mapvalues:
     argnames:
-    - df
-    argvalues: ${{ workflow.headline.return }}
-- name: Poisoning Tile
-  id: poisoning_tile
-  task: create_single_value_widget_single_view
+    - dataframe
+    argvalues: ${{ workflow.coloured.return }}
+
+- name: Save Poisoning incidents Card
+  id: card_poisoning_url
+  task: persist_text
+  partial:
+    root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
+    filename_suffix: card_poisoning
+  mapvalues:
+    argnames:
+    - text
+    argvalues: ${{ workflow.card_poisoning.return }}
+
+- name: Poisoning incidents Card Widget
+  id: card_poisoning_widget
+  task: create_plot_widget_single_view
   skipif:
     conditions:
     - never
   partial:
     title: Poisoning incidents
-    decimal_places: 0
   map:
     argnames:
     - view
     - data
-    argvalues: ${{ workflow.n_poisoning.return }}
-- name: Merge Poisoning Tile
-  id: poisoning_tile_merged
+    argvalues: ${{ workflow.card_poisoning_url.return }}
+
+- name: Merge Poisoning incidents Card Widget
+  id: card_poisoning_merged
   task: merge_widget_views
   partial:
-    widgets: ${{ workflow.poisoning_tile.return }}
-- name: Human Activity Sites
-  id: n_human_activity
-  task: dataframe_column_sum
+    widgets: ${{ workflow.card_poisoning_widget.return }}
+
+- name: Draw Human activity sites Card
+  id: card_human
+  task: draw_trendline_card
   partial:
-    column_name: Human activity
+    time_column: time
+    agg_function: sum
+    value_column: Human activity
+    time_range: ${{ workflow.time_range.return }}
+    time_frequency: Month
+    category_column: null
+    category_values: null
+    comparison: null
+    previous_dataframe: null
+    direction: down_is_good
+    original_unit: null
+    new_unit: null
+    caption: null
+    color: '#f2a600'
+    decimal_places: 0
+    output_type: html
   mapvalues:
     argnames:
-    - df
-    argvalues: ${{ workflow.headline.return }}
-- name: Human Activity Tile
-  id: human_tile
-  task: create_single_value_widget_single_view
+    - dataframe
+    argvalues: ${{ workflow.coloured.return }}
+
+- name: Save Human activity sites Card
+  id: card_human_url
+  task: persist_text
+  partial:
+    root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
+    filename_suffix: card_human
+  mapvalues:
+    argnames:
+    - text
+    argvalues: ${{ workflow.card_human.return }}
+
+- name: Human activity sites Card Widget
+  id: card_human_widget
+  task: create_plot_widget_single_view
   skipif:
     conditions:
     - never
   partial:
     title: Human activity sites
+  map:
+    argnames:
+    - view
+    - data
+    argvalues: ${{ workflow.card_human_url.return }}
+
+- name: Merge Human activity sites Card Widget
+  id: card_human_merged
+  task: merge_widget_views
+  partial:
+    widgets: ${{ workflow.card_human_widget.return }}
+
+- name: Draw Snares Card
+  id: card_snares
+  task: draw_trendline_card
+  partial:
+    time_column: time
+    agg_function: sum
+    value_column: Snare
+    time_range: ${{ workflow.time_range.return }}
+    time_frequency: Month
+    category_column: null
+    category_values: null
+    comparison: null
+    previous_dataframe: null
+    direction: down_is_good
+    original_unit: null
+    new_unit: null
+    caption: null
+    color: '#ee7fac'
     decimal_places: 0
-  map:
-    argnames:
-    - view
-    - data
-    argvalues: ${{ workflow.n_human_activity.return }}
-- name: Merge Human Activity Tile
-  id: human_tile_merged
-  task: merge_widget_views
-  partial:
-    widgets: ${{ workflow.human_tile.return }}
-- name: Draw Monthly follow-ups
-  id: mini_followups
-  task: draw_time_series_line_chart
-  partial:
-    x_axis: time
-    y_axis: Count
-    agg_function: sum
-    time_frequency: Month
-    fill: true
-    line_style:
-      color: '#3e35a3'
-      width: 2
-    tick_frequency: Year
     output_type: html
-    layout_style:
-      showlegend: false
-      plot_bgcolor: '#ffffff'
-      font_size: 11
-      xaxis:
-        title: ''
-      yaxis:
-        title: ''
-    group_column: null
-    group_order: null
-    ascending: true
-    color_column: null
-    plot_style: null
   mapvalues:
     argnames:
     - dataframe
     argvalues: ${{ workflow.coloured.return }}
-- name: Save Monthly follow-ups
-  id: mini_followups_url
+
+- name: Save Snares Card
+  id: card_snares_url
   task: persist_text
   partial:
     root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
-    filename_suffix: mini_followups
+    filename_suffix: card_snares
   mapvalues:
     argnames:
     - text
-    argvalues: ${{ workflow.mini_followups.return }}
-- name: Monthly follow-ups Widget
-  id: mini_followups_widget
+    argvalues: ${{ workflow.card_snares.return }}
+
+- name: Snares Card Widget
+  id: card_snares_widget
   task: create_plot_widget_single_view
   skipif:
     conditions:
     - never
   partial:
-    title: Monthly follow-ups
+    title: Snares
   map:
     argnames:
     - view
     - data
-    argvalues: ${{ workflow.mini_followups_url.return }}
-- name: Merge Monthly follow-ups Widget
-  id: mini_followups_merged
+    argvalues: ${{ workflow.card_snares_url.return }}
+
+- name: Merge Snares Card Widget
+  id: card_snares_merged
   task: merge_widget_views
   partial:
-    widgets: ${{ workflow.mini_followups_widget.return }}
-- name: Draw Monthly carcasses
-  id: mini_carcasses
-  task: draw_time_series_line_chart
+    widgets: ${{ workflow.card_snares_widget.return }}
+
+- name: Draw Trend Switch Chart
+  id: trend_switch
+  task: draw_metric_switch_chart
   partial:
-    x_axis: time
-    y_axis: Carcass
-    agg_function: sum
+    time_column: time
+    metrics:
+    - label: All records
+      column: null
+      color: '#4b4f58'
+    - label: Snares
+      column: Snare
+      color: '#ee7fac'
+    - label: Carcasses
+      column: Carcass
+      color: '#257de0'
+    - label: Vulture deaths
+      column: Vulture deaths
+      color: '#6a4ce2'
+    - label: Poisoning
+      column: Poisoning
+      color: '#ec4647'
+    default_metric: All records
+    time_range: ${{ workflow.time_range.return }}
     time_frequency: Month
-    fill: true
-    line_style:
-      color: '#2a78d6'
-      width: 2
-    tick_frequency: Year
+    chart_type: bar
+    switch_style: buttons
     output_type: html
-    layout_style:
-      showlegend: false
-      plot_bgcolor: '#ffffff'
-      font_size: 11
-      xaxis:
-        title: ''
-      yaxis:
-        title: ''
-    group_column: null
-    group_order: null
-    ascending: true
-    color_column: null
-    plot_style: null
   mapvalues:
     argnames:
     - dataframe
     argvalues: ${{ workflow.coloured.return }}
-- name: Save Monthly carcasses
-  id: mini_carcasses_url
+
+- name: Save Trend Switch Chart
+  id: trend_switch_url
   task: persist_text
   partial:
     root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
-    filename_suffix: mini_carcasses
+    filename_suffix: trend_switch
   mapvalues:
     argnames:
     - text
-    argvalues: ${{ workflow.mini_carcasses.return }}
-- name: Monthly carcasses Widget
-  id: mini_carcasses_widget
+    argvalues: ${{ workflow.trend_switch.return }}
+
+- name: Trend Switch Widget
+  id: trend_switch_widget
   task: create_plot_widget_single_view
   skipif:
     conditions:
     - never
   partial:
-    title: Monthly carcasses
+    title: Monthly trend
   map:
     argnames:
     - view
     - data
-    argvalues: ${{ workflow.mini_carcasses_url.return }}
-- name: Merge Monthly carcasses Widget
-  id: mini_carcasses_merged
+    argvalues: ${{ workflow.trend_switch_url.return }}
+
+- name: Merge Trend Switch Widget
+  id: trend_switch_merged
   task: merge_widget_views
   partial:
-    widgets: ${{ workflow.mini_carcasses_widget.return }}
-- name: Draw Monthly vulture deaths
-  id: mini_deaths
-  task: draw_time_series_line_chart
-  partial:
-    x_axis: time
-    y_axis: Vulture deaths
-    agg_function: sum
-    time_frequency: Month
-    fill: true
-    line_style:
-      color: '#4a3aa7'
-      width: 2
-    tick_frequency: Year
-    output_type: html
-    layout_style:
-      showlegend: false
-      plot_bgcolor: '#ffffff'
-      font_size: 11
-      xaxis:
-        title: ''
-      yaxis:
-        title: ''
-    group_column: null
-    group_order: null
-    ascending: true
-    color_column: null
-    plot_style: null
-  mapvalues:
-    argnames:
-    - dataframe
-    argvalues: ${{ workflow.coloured.return }}
-- name: Save Monthly vulture deaths
-  id: mini_deaths_url
-  task: persist_text
-  partial:
-    root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
-    filename_suffix: mini_deaths
-  mapvalues:
-    argnames:
-    - text
-    argvalues: ${{ workflow.mini_deaths.return }}
-- name: Monthly vulture deaths Widget
-  id: mini_deaths_widget
-  task: create_plot_widget_single_view
-  skipif:
-    conditions:
-    - never
-  partial:
-    title: Monthly vulture deaths
-  map:
-    argnames:
-    - view
-    - data
-    argvalues: ${{ workflow.mini_deaths_url.return }}
-- name: Merge Monthly vulture deaths Widget
-  id: mini_deaths_merged
-  task: merge_widget_views
-  partial:
-    widgets: ${{ workflow.mini_deaths_widget.return }}
-- name: Draw Monthly poisoning
-  id: mini_poisoning
-  task: draw_time_series_line_chart
-  partial:
-    x_axis: time
-    y_axis: Poisoning
-    agg_function: sum
-    time_frequency: Month
-    fill: true
-    line_style:
-      color: '#e34948'
-      width: 2
-    tick_frequency: Year
-    output_type: html
-    layout_style:
-      showlegend: false
-      plot_bgcolor: '#ffffff'
-      font_size: 11
-      xaxis:
-        title: ''
-      yaxis:
-        title: ''
-    group_column: null
-    group_order: null
-    ascending: true
-    color_column: null
-    plot_style: null
-  mapvalues:
-    argnames:
-    - dataframe
-    argvalues: ${{ workflow.coloured.return }}
-- name: Save Monthly poisoning
-  id: mini_poisoning_url
-  task: persist_text
-  partial:
-    root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
-    filename_suffix: mini_poisoning
-  mapvalues:
-    argnames:
-    - text
-    argvalues: ${{ workflow.mini_poisoning.return }}
-- name: Monthly poisoning Widget
-  id: mini_poisoning_widget
-  task: create_plot_widget_single_view
-  skipif:
-    conditions:
-    - never
-  partial:
-    title: Monthly poisoning
-  map:
-    argnames:
-    - view
-    - data
-    argvalues: ${{ workflow.mini_poisoning_url.return }}
-- name: Merge Monthly poisoning Widget
-  id: mini_poisoning_merged
-  task: merge_widget_views
-  partial:
-    widgets: ${{ workflow.mini_poisoning_widget.return }}
-- name: Draw Monthly human activity
-  id: mini_human
-  task: draw_time_series_line_chart
-  partial:
-    x_axis: time
-    y_axis: Human activity
-    agg_function: sum
-    time_frequency: Month
-    fill: true
-    line_style:
-      color: '#c98500'
-      width: 2
-    tick_frequency: Year
-    output_type: html
-    layout_style:
-      showlegend: false
-      plot_bgcolor: '#ffffff'
-      font_size: 11
-      xaxis:
-        title: ''
-      yaxis:
-        title: ''
-    group_column: null
-    group_order: null
-    ascending: true
-    color_column: null
-    plot_style: null
-  mapvalues:
-    argnames:
-    - dataframe
-    argvalues: ${{ workflow.coloured.return }}
-- name: Save Monthly human activity
-  id: mini_human_url
-  task: persist_text
-  partial:
-    root_path: ${{ env.ECOSCOPE_WORKFLOWS_RESULTS }}
-    filename_suffix: mini_human
-  mapvalues:
-    argnames:
-    - text
-    argvalues: ${{ workflow.mini_human.return }}
-- name: Monthly human activity Widget
-  id: mini_human_widget
-  task: create_plot_widget_single_view
-  skipif:
-    conditions:
-    - never
-  partial:
-    title: Monthly human activity
-  map:
-    argnames:
-    - view
-    - data
-    argvalues: ${{ workflow.mini_human_url.return }}
-- name: Merge Monthly human activity Widget
-  id: mini_human_merged
-  task: merge_widget_views
-  partial:
-    widgets: ${{ workflow.mini_human_widget.return }}
+    widgets: ${{ workflow.trend_switch_widget.return }}
+
 - name: Mapped Reports
   id: mapped
   task: ecoscope.platform.tasks.transformation.drop_null_geometry
@@ -1049,14 +751,35 @@ workflow:
     argnames:
     - gdf
     argvalues: ${{ workflow.coloured.return }}
-- name: Base Map
-  id: base_map
-  task: set_base_maps
+
+- name: Simplified Country Borders
+  id: country_lines
+  task: simplify_geometry
   partial:
-    base_maps:
-    - url: https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}
-      opacity: 1
-      max_zoom: 19
+    gdf: ${{ workflow.countries.return }}
+    tolerance: 0.01
+
+- name: Country Borders Layer
+  id: country_layer
+  task: create_geojson_layer
+  partial:
+    geodataframe: ${{ workflow.country_lines.return }}
+    layer_style:
+      filled: false
+      stroked: true
+      get_line_color:
+      - 60
+      - 60
+      - 60
+      - 200
+      get_line_width: 0.75
+      line_width_units: pixels
+      pickable: false
+    legend: null
+    zoom: false
+    data_url: null
+    tooltip_columns: null
+
 - name: Findings Layer
   id: findings_layer
   task: create_scatterplot_layer
@@ -1086,6 +809,7 @@ workflow:
       title: Finding
       label_column: Finding
       color_column: finding_rgba
+      sort: ascending
     tooltip_columns:
     - Finding
     - Report
@@ -1100,6 +824,7 @@ workflow:
     argnames:
     - geodataframe
     argvalues: ${{ workflow.mapped.return }}
+
 - name: Findings View
   id: findings_view
   task: view_state_from_gdf_pydeck
@@ -1111,6 +836,17 @@ workflow:
     argnames:
     - gdf
     argvalues: ${{ workflow.mapped.return }}
+
+- name: Findings Layer Over Country Borders
+  id: findings_layers
+  task: combine_map_layers_pydeck
+  partial:
+    static_layers: ${{ workflow.country_layer.return }}
+  mapvalues:
+    argnames:
+    - grouped_layers
+    argvalues: ${{ workflow.findings_layer.return }}
+
 - name: Pair Findings Layer and View
   id: findings_parts
   task: groupbykey
@@ -1121,25 +857,27 @@ workflow:
     unpack_depth: 1
   partial:
     iterables:
-    - ${{ workflow.findings_layer.return }}
+    - ${{ workflow.findings_layers.return }}
     - ${{ workflow.findings_view.return }}
+
 - name: Draw Findings Map
   id: findings_map
   task: draw_map
   partial:
     tile_layers: ${{ workflow.base_map.return }}
     static: false
-    max_zoom: 19
+    max_zoom: 20
     output_type: html
     legend_style:
       placement: bottom-right
       title: Finding
-    title: ''
+    title: null
   mapvalues:
     argnames:
     - geo_layers
     - view_state
     argvalues: ${{ workflow.findings_parts.return }}
+
 - name: Save Findings Map
   id: findings_map_url
   task: persist_text
@@ -1150,6 +888,7 @@ workflow:
     argnames:
     - text
     argvalues: ${{ workflow.findings_map.return }}
+
 - name: Findings Map Widget
   id: findings_map_widget
   task: create_map_widget_single_view
@@ -1163,11 +902,13 @@ workflow:
     - view
     - data
     argvalues: ${{ workflow.findings_map_url.return }}
+
 - name: Merge Findings Map Widget
   id: findings_map_merged
   task: merge_widget_views
   partial:
     widgets: ${{ workflow.findings_map_widget.return }}
+
 - name: Draw Findings Donut
   id: findings_donut
   task: draw_donut_chart
@@ -1180,10 +921,10 @@ workflow:
       textposition: inside
     layout_style:
       showlegend: true
-      font_size: 13
+      font_size: 10
     donut_style:
       donut: true
-      hole_size: 0.62
+      hole_size: 0.55
       center_text: <b>{count:,}</b><br>follow-ups
     output_type: html
     label_column: null
@@ -1191,6 +932,7 @@ workflow:
     argnames:
     - dataframe
     argvalues: ${{ workflow.coloured.return }}
+
 - name: Save Findings Donut
   id: findings_donut_url
   task: persist_text
@@ -1201,6 +943,7 @@ workflow:
     argnames:
     - text
     argvalues: ${{ workflow.findings_donut.return }}
+
 - name: Findings Donut Widget
   id: findings_donut_widget
   task: create_plot_widget_single_view
@@ -1214,37 +957,49 @@ workflow:
     - view
     - data
     argvalues: ${{ workflow.findings_donut_url.return }}
+
 - name: Merge Findings Donut Widget
   id: findings_donut_merged
   task: merge_widget_views
   partial:
     widgets: ${{ workflow.findings_donut_widget.return }}
+
 - name: Cumulative Counts
   id: cum_sql
   task: apply_sql_query
   partial:
-    query: "SELECT m.\"Month\", f.\"Finding\", f.\"Finding colour\",\n  sum(coalesce(c.n, 0)) OVER (PARTITION BY f.\"Finding\"\
-      \ ORDER BY m.\"Month\") AS \"Cumulative\"\nFROM (SELECT DISTINCT strftime('%Y-%m-01', time) AS \"Month\" FROM df) m\n\
-      CROSS JOIN (SELECT DISTINCT \"Finding\", \"Finding colour\" FROM df) f\nLEFT JOIN (SELECT strftime('%Y-%m-01', time)\
-      \ AS \"Month\", \"Finding\", count(*) AS n FROM df GROUP BY 1, 2) c\n  ON c.\"Month\" = m.\"Month\" AND c.\"Finding\"\
-      \ = f.\"Finding\"\nORDER BY m.\"Month\""
+    query: |-
+      SELECT m."Month", f."Finding", f."Finding colour",
+        sum(coalesce(c.n, 0)) OVER (PARTITION BY f."Finding" ORDER BY m."Month") AS "Cumulative"
+      FROM (WITH RECURSIVE months(d) AS (
+              SELECT substr(min(time), 1, 7) || '-01' FROM df
+              UNION ALL
+              SELECT date(d, '+1 month') FROM months
+              WHERE d < (SELECT substr(max(time), 1, 7) || '-01' FROM df))
+            SELECT d AS "Month" FROM months) m
+      CROSS JOIN (SELECT DISTINCT "Finding", "Finding colour" FROM df) f
+      LEFT JOIN (SELECT substr(time, 1, 7) || '-01' AS "Month", "Finding", count(*) AS n FROM df GROUP BY 1, 2) c
+        ON c."Month" = m."Month" AND c."Finding" = f."Finding"
+      ORDER BY m."Month"
     columns: null
     sanitize: true
   mapvalues:
     argnames:
     - df
     argvalues: ${{ workflow.split_findings.return }}
+
 - name: Cumulative Colours
   id: cum_coloured
   task: add_rgba_from_hex
   partial:
     column: Finding colour
     new_column: finding_rgba
-    missing_hex: '#a4a79c'
+    missing_hex: '#9e9e9e'
   mapvalues:
     argnames:
     - df
     argvalues: ${{ workflow.cum_sql.return }}
+    
 - name: Draw Cumulative Chart
   id: cumulative
   task: draw_time_series_line_chart
@@ -1259,12 +1014,12 @@ workflow:
     tick_frequency: Year
     output_type: html
     line_style:
-      width: 2.5
+      width: 1.75
     layout_style:
       plot_bgcolor: '#ffffff'
       showlegend: true
       hovermode: x unified
-      font_size: 13
+      font_size: 10
       xaxis:
         title: ''
       yaxis:
@@ -1276,6 +1031,7 @@ workflow:
     argnames:
     - dataframe
     argvalues: ${{ workflow.cum_coloured.return }}
+
 - name: Save Cumulative findings
   id: cumulative_url
   task: persist_text
@@ -1286,6 +1042,7 @@ workflow:
     argnames:
     - text
     argvalues: ${{ workflow.cumulative.return }}
+
 - name: Cumulative findings Widget
   id: cumulative_widget
   task: create_plot_widget_single_view
@@ -1299,11 +1056,13 @@ workflow:
     - view
     - data
     argvalues: ${{ workflow.cumulative_url.return }}
+
 - name: Merge Cumulative findings Widget
   id: cumulative_merged
   task: merge_widget_views
   partial:
     widgets: ${{ workflow.cumulative_widget.return }}
+
 - name: Sunburst Rings
   id: sun_sql
   task: apply_sql_query
@@ -1315,17 +1074,19 @@ workflow:
     argnames:
     - df
     argvalues: ${{ workflow.split_findings.return }}
+
 - name: Sunburst Colours
   id: sun_coloured
   task: add_rgba_from_hex
   partial:
     column: Finding colour
     new_column: finding_rgba
-    missing_hex: '#a4a79c'
+    missing_hex: '#9e9e9e'
   mapvalues:
     argnames:
     - df
     argvalues: ${{ workflow.sun_sql.return }}
+
 - name: Draw Findings Sunburst
   id: sunburst
   task: draw_sunburst_chart
@@ -1343,11 +1104,13 @@ workflow:
     other_color: null
     expand_other: false
     plot_style: null
-    layout_style: null
+    layout_style:
+      font_size: 10
   mapvalues:
     argnames:
     - dataframe
     argvalues: ${{ workflow.sun_coloured.return }}
+
 - name: Save Findings, report types and species
   id: sunburst_url
   task: persist_text
@@ -1358,6 +1121,7 @@ workflow:
     argnames:
     - text
     argvalues: ${{ workflow.sunburst.return }}
+
 - name: Findings, report types and species Widget
   id: sunburst_widget
   task: create_plot_widget_single_view
@@ -1371,81 +1135,87 @@ workflow:
     - view
     - data
     argvalues: ${{ workflow.sunburst_url.return }}
+
 - name: Merge Findings, report types and species Widget
   id: sunburst_merged
   task: merge_widget_views
   partial:
     widgets: ${{ workflow.sunburst_widget.return }}
-- title: Over Time Chart
-  type: task-group
-  description: Choose what the Over time chart shows. It's drawn for each dashboard view; the colours follow the findings
-    when it compares by Finding.
-  tasks:
-  - name: Over Time Chart
-    id: trend_config
-    task: set_chart_config
-  - name: Over Time Chart Style
-    id: trend_style
-    task: set_chart_style
-- name: Chart Time Interval
-  id: chart_interval
-  task: get_chart_time_interval
+
+- name: Monthly Counts by Finding
+  id: over_time_sql
+  task: apply_sql_query
   partial:
-    config: ${{ workflow.trend_config.return }}
-- name: Chart Category
-  id: chart_category
-  task: get_chart_mode_category_column
+    query: |-
+      SELECT m."Month", f."Finding", f."Finding colour", coalesce(c.n, 0) AS "Follow-ups"
+      FROM (WITH RECURSIVE months(d) AS (
+              SELECT substr(min(time), 1, 7) || '-01' FROM df
+              UNION ALL
+              SELECT date(d, '+1 month') FROM months
+              WHERE d < (SELECT substr(max(time), 1, 7) || '-01' FROM df))
+            SELECT d, substr(d, 1, 7) AS "Month" FROM months) m
+      CROSS JOIN (SELECT DISTINCT "Finding", "Finding colour" FROM df) f
+      LEFT JOIN (SELECT substr(time, 1, 7) AS "Month", "Finding", count(*) AS n FROM df GROUP BY 1, 2) c
+        ON c."Month" = m."Month" AND c."Finding" = f."Finding"
+      ORDER BY m.d
+    columns: null
+    sanitize: true
+  mapvalues:
+    argnames:
+    - df
+    argvalues: ${{ workflow.split_findings.return }}
+
+- name: Monthly Finding Colours
+  id: over_time_coloured
+  task: add_rgba_from_hex
   partial:
-    config: ${{ workflow.trend_config.return }}
-- name: Chart Period
-  id: chart_period
-  task: get_chart_mode_time_unit
-  partial:
-    config: ${{ workflow.trend_config.return }}
-- name: Chart Figures
-  id: chart_figures
-  task: get_chart_figures
-  partial:
-    config: ${{ workflow.trend_config.return }}
-    style: ${{ workflow.trend_style.return }}
-- name: Chart Bar Mode
-  id: chart_barmode
-  task: get_style_barmode
-  partial:
-    style: ${{ workflow.trend_style.return }}
-- name: Chart Palette
-  id: chart_palette
-  task: get_style_palette
-  partial:
-    style: ${{ workflow.trend_style.return }}
-- name: Chart Plot Style
-  id: chart_plot_style
-  task: get_style_plot_style
-  partial:
-    style: ${{ workflow.trend_style.return }}
-- name: Chart Layout Style
-  id: chart_layout
-  task: get_style_layout_style
-  partial:
-    style: ${{ workflow.trend_style.return }}
+    column: Finding colour
+    new_column: finding_rgba
+    missing_hex: '#9e9e9e'
+  mapvalues:
+    argnames:
+    - df
+    argvalues: ${{ workflow.over_time_sql.return }}
+
 - name: Draw Over Time Chart
   id: over_time
-  task: draw_chart
+  task: draw_bar_chart_by_mode
   partial:
-    x_axis: time
-    figures: ${{ workflow.chart_figures.return }}
-    time_interval: ${{ workflow.chart_interval.return }}
-    category: ${{ workflow.chart_category.return }}
-    time_breakdown: ${{ workflow.chart_period.return }}
-    barmode: ${{ workflow.chart_barmode.return }}
-    palette: ${{ workflow.chart_palette.return }}
-    plot_style: ${{ workflow.chart_plot_style.return }}
-    layout_style: ${{ workflow.chart_layout.return }}
+    category: Month
+    mode: stacked
+    y_axis: Follow-ups
+    stack_column: Finding
+    agg_function: sum
+    stack_order:
+    - Vulture site
+    - Vulture mortality
+    - Poisoning
+    - Nothing found
+    - Investigation
+    - Human activity
+    - Carcass
+    color_column: finding_rgba
+    layout_style:
+      plot_bgcolor: '#ffffff'
+      showlegend: true
+      font_size: 10
+      bargap: 0.10
+      xaxis:
+        title: ''
+      yaxis:
+        title: Follow-ups
     output_type: html
+    ascending: true
+    plot_style: null
+    bar_chart_configs: null
+    overlay_opacity: 0.55
+    category_order: null
+    orientation: v
   mapvalues:
     argnames:
     - dataframe
-    argvalues: ${{ workflow.coloured.return }}
+    argvalues: ${{ workflow.over_time_coloured.return }}
+
 - name: Save Over time
   id: over_time_url
   task: persist_text
@@ -1456,6 +1226,7 @@ workflow:
     argnames:
     - text
     argvalues: ${{ workflow.over_time.return }}
+
 - name: Over time Widget
   id: over_time_widget
   task: create_plot_widget_single_view
@@ -1469,26 +1240,30 @@ workflow:
     - view
     - data
     argvalues: ${{ workflow.over_time_url.return }}
+
 - name: Merge Over time Widget
   id: over_time_merged
   task: merge_widget_views
   partial:
     widgets: ${{ workflow.over_time_widget.return }}
+
 - name: All Located Reports
   id: all_located
   task: ecoscope.platform.tasks.transformation.drop_null_geometry
   partial:
     gdf: ${{ workflow.findings.return }}
-- name: Hotspot Grid (10 km, all located reports)
+
+- name: Grid Size
   id: hot_grid
   task: create_meshgrid
   partial:
-    auto_scale_or_custom_cell_size:
-      auto_scale_or_custom: Customize
-      grid_cell_size: 9999
+    # auto_scale_or_custom_cell_size:
+    #   auto_scale_or_custom: Customize
+    #   grid_cell_size: 
     intersecting_only: true
     aoi: ${{ workflow.all_located.return }}
     crs: EPSG:3857
+
 - name: Reports per Square (all)
   id: all_density
   task: calculate_feature_density
@@ -1497,6 +1272,7 @@ workflow:
     meshgrid: ${{ workflow.hot_grid.return }}
     geometry_type: point
     sum_column: null
+
 - name: Squares With Reports
   id: used_cells
   task: apply_sql_query
@@ -1505,6 +1281,7 @@ workflow:
     query: SELECT geometry FROM df WHERE density > 0
     columns: null
     sanitize: true
+
 - name: Reports per Square
   id: hot_density
   task: calculate_feature_density
@@ -1516,21 +1293,26 @@ workflow:
     argnames:
     - geodataframe
     argvalues: ${{ workflow.mapped.return }}
+
 - name: Hotspot Classes
   id: hot_classes
   task: apply_sql_query
   partial:
-    query: "SELECT geometry, CAST(density AS INTEGER) AS \"Reports\",\n  CASE WHEN density >= 11 THEN '11 or more' WHEN density\
-      \ >= 7 THEN '7 to 10' WHEN density >= 4 THEN '4 to 6'\n       WHEN density >= 2 THEN '2 to 3' ELSE '1' END AS \"Reports\
-      \ per 10 km square\",\n  CASE WHEN density >= 11 THEN '#800026' WHEN density >= 7 THEN '#e31a1c' WHEN density >= 4 THEN\
-      \ '#fd8d3c'\n       WHEN density >= 2 THEN '#feb24c' ELSE '#fed976' END AS hot_hex\nFROM df WHERE density > 0\nORDER\
-      \ BY density"
+    query: |-
+      SELECT geometry, CAST(density AS INTEGER) AS "Reports",
+        CASE WHEN density >= 11 THEN '11+' WHEN density >= 7 THEN '7–10' WHEN density >= 4 THEN '4–6'
+             WHEN density >= 2 THEN '2–3' ELSE '1' END AS "Reports per 10 km square",
+        CASE WHEN density >= 11 THEN '#800026' WHEN density >= 7 THEN '#e31a1c' WHEN density >= 4 THEN '#fd8d3c'
+             WHEN density >= 2 THEN '#feb24c' ELSE '#fed976' END AS hot_hex
+      FROM df WHERE density > 0
+      ORDER BY density
     columns: null
     sanitize: true
   mapvalues:
     argnames:
     - df
     argvalues: ${{ workflow.hot_density.return }}
+
 - name: Hotspot Colours
   id: hot_coloured
   task: add_rgba_from_hex
@@ -1542,6 +1324,7 @@ workflow:
     argnames:
     - df
     argvalues: ${{ workflow.hot_classes.return }}
+
 - name: Hotspot Layer
   id: hot_layer
   task: create_polygon_layer_pydeck
@@ -1555,7 +1338,7 @@ workflow:
       get_fill_color: hot_rgba
       stroked: false
       filled: true
-      opacity: 0.9
+      opacity: 0.75
       pickable: true
     legend:
       title: Reports
@@ -1569,6 +1352,17 @@ workflow:
     argnames:
     - geodataframe
     argvalues: ${{ workflow.hot_coloured.return }}
+
+- name: Hotspot Layer Over Country Borders
+  id: hot_layers
+  task: combine_map_layers_pydeck
+  partial:
+    static_layers: ${{ workflow.country_layer.return }}
+  mapvalues:
+    argnames:
+    - grouped_layers
+    argvalues: ${{ workflow.hot_layer.return }}
+
 - name: Pair Hotspot Layer and View
   id: hotspot_parts
   task: groupbykey
@@ -1579,15 +1373,16 @@ workflow:
     unpack_depth: 1
   partial:
     iterables:
-    - ${{ workflow.hot_layer.return }}
+    - ${{ workflow.hot_layers.return }}
     - ${{ workflow.findings_view.return }}
+
 - name: Draw Hotspot Map
   id: hotspot_map
   task: draw_map
   partial:
     tile_layers: ${{ workflow.base_map.return }}
     static: false
-    max_zoom: 19
+    max_zoom: 20
     output_type: html
     legend_style:
       placement: bottom-right
@@ -1598,6 +1393,7 @@ workflow:
     - geo_layers
     - view_state
     argvalues: ${{ workflow.hotspot_parts.return }}
+
 - name: Save Hotspot Map
   id: hotspot_map_url
   task: persist_text
@@ -1608,6 +1404,7 @@ workflow:
     argnames:
     - text
     argvalues: ${{ workflow.hotspot_map.return }}
+
 - name: Hotspot Map Widget
   id: hotspot_map_widget
   task: create_map_widget_single_view
@@ -1621,11 +1418,13 @@ workflow:
     - view
     - data
     argvalues: ${{ workflow.hotspot_map_url.return }}
+
 - name: Merge Hotspot Map Widget
   id: hotspot_map_merged
   task: merge_widget_views
   partial:
     widgets: ${{ workflow.hotspot_map_widget.return }}
+
 - name: Draw Findings by Partner
   id: partner_chart
   task: draw_bar_chart_by_mode
@@ -1636,19 +1435,19 @@ workflow:
     stack_column: Finding
     agg_function: sum
     stack_order:
-    - Carcass
-    - Poisoning
-    - Vulture mortality
-    - Human activity
     - Vulture site
-    - Investigation
+    - Vulture mortality
+    - Poisoning
     - Nothing found
+    - Investigation
+    - Human activity
+    - Carcass
     color_column: finding_rgba
     layout_style:
       plot_bgcolor: '#ffffff'
       showlegend: true
-      font_size: 13
-      bargap: 0.25
+      font_size: 10
+      bargap: 0.10
       xaxis:
         title: ''
       yaxis:
@@ -1657,12 +1456,14 @@ workflow:
     ascending: true
     plot_style: null
     bar_chart_configs: null
-    overlay_opacity: 0.6
+    overlay_opacity: 0.55
     category_order: null
+    orientation: h
   mapvalues:
     argnames:
     - dataframe
     argvalues: ${{ workflow.coloured.return }}
+
 - name: Save Findings by Partner
   id: partner_chart_url
   task: persist_text
@@ -1673,6 +1474,7 @@ workflow:
     argnames:
     - text
     argvalues: ${{ workflow.partner_chart.return }}
+
 - name: Findings by Partner Widget
   id: partner_chart_widget
   task: create_plot_widget_single_view
@@ -1686,11 +1488,13 @@ workflow:
     - view
     - data
     argvalues: ${{ workflow.partner_chart_url.return }}
+
 - name: Merge Findings by Partner Widget
   id: partner_chart_merged
   task: merge_widget_views
   partial:
     widgets: ${{ workflow.partner_chart_widget.return }}
+
 - name: Carcass Species
   id: species_counts
   task: apply_sql_query
@@ -1706,6 +1510,7 @@ workflow:
     argnames:
     - df
     argvalues: ${{ workflow.split_findings.return }}
+
 - name: Draw Carcass Species
   id: species_chart
   task: draw_table
@@ -1720,6 +1525,7 @@ workflow:
     argnames:
     - dataframe
     argvalues: ${{ workflow.species_counts.return }}
+
 - name: Save Carcass Species
   id: species_chart_url
   task: persist_text
@@ -1730,6 +1536,7 @@ workflow:
     argnames:
     - text
     argvalues: ${{ workflow.species_chart.return }}
+
 - name: Carcass Species Widget
   id: species_chart_widget
   task: create_table_widget_single_view
@@ -1743,11 +1550,13 @@ workflow:
     - view
     - data
     argvalues: ${{ workflow.species_chart_url.return }}
+
 - name: Merge Carcass Species Widget
   id: species_chart_merged
   task: merge_widget_views
   partial:
     widgets: ${{ workflow.species_chart_widget.return }}
+
 - name: Findings by Year
   id: year_table_data
   task: crosstab_summary
@@ -1766,6 +1575,7 @@ workflow:
     argnames:
     - data
     argvalues: ${{ workflow.coloured.return }}
+
 - name: Draw Findings by Year
   id: year_table
   task: draw_table
@@ -1780,6 +1590,7 @@ workflow:
     argnames:
     - dataframe
     argvalues: ${{ workflow.year_table_data.return }}
+
 - name: Save Findings by year
   id: year_table_url
   task: persist_text
@@ -1790,6 +1601,7 @@ workflow:
     argnames:
     - text
     argvalues: ${{ workflow.year_table.return }}
+
 - name: Findings by year Widget
   id: year_table_widget
   task: create_table_widget_single_view
@@ -1803,17 +1615,19 @@ workflow:
     - view
     - data
     argvalues: ${{ workflow.year_table_url.return }}
+
 - name: Merge Findings by year Widget
   id: year_table_merged
   task: merge_widget_views
   partial:
     widgets: ${{ workflow.year_table_widget.return }}
+
 - name: Causes of Death
   id: causes
   task: apply_sql_query
   partial:
-    query: "SELECT \"Cause of death\",\n  CASE \"Cause of death\" WHEN 'Natural' THEN '#199e70' WHEN 'Unnatural' THEN '#c98500'\n\
-      \    WHEN 'Poisoning' THEN '#e34948' ELSE '#a4a79c' END AS \"Cause colour\"\nFROM df\nWHERE \"Report\" IN ('Carcass',\
+    query: "SELECT \"Cause of death\",\n  CASE \"Cause of death\" WHEN 'Natural' THEN '#257de0' WHEN 'Unnatural' THEN '#f2a600'\n\
+      \    WHEN 'Poisoning' THEN '#ec4647' ELSE '#9e9e9e' END AS \"Cause colour\"\nFROM df\nWHERE \"Report\" IN ('Carcass',\
       \ 'Vulture mortality') AND \"Cause of death\" IS NOT NULL"
     columns: null
     sanitize: true
@@ -1821,17 +1635,19 @@ workflow:
     argnames:
     - df
     argvalues: ${{ workflow.split_findings.return }}
+
 - name: Cause Colours
   id: cause_coloured
   task: add_rgba_from_hex
   partial:
     column: Cause colour
     new_column: cause_rgba
-    missing_hex: '#a4a79c'
+    missing_hex: '#9e9e9e'
   mapvalues:
     argnames:
     - df
     argvalues: ${{ workflow.causes.return }}
+
 - name: Draw Causes of Death
   id: cause_donut
   task: draw_donut_chart
@@ -1844,10 +1660,10 @@ workflow:
       textposition: inside
     layout_style:
       showlegend: true
-      font_size: 13
+      font_size: 10
     donut_style:
       donut: true
-      hole_size: 0.62
+      hole_size: 0.55
       center_text: <b>{count:,}</b><br>dead animals
     output_type: html
     label_column: null
@@ -1855,6 +1671,7 @@ workflow:
     argnames:
     - dataframe
     argvalues: ${{ workflow.cause_coloured.return }}
+
 - name: Save Causes of Death
   id: cause_donut_url
   task: persist_text
@@ -1865,6 +1682,7 @@ workflow:
     argnames:
     - text
     argvalues: ${{ workflow.cause_donut.return }}
+
 - name: Causes of Death Widget
   id: cause_donut_widget
   task: create_plot_widget_single_view
@@ -1878,11 +1696,13 @@ workflow:
     - view
     - data
     argvalues: ${{ workflow.cause_donut_url.return }}
+
 - name: Merge Causes of Death Widget
   id: cause_donut_merged
   task: merge_widget_views
   partial:
     widgets: ${{ workflow.cause_donut_widget.return }}
+
 - name: Latest Reports
   id: latest
   task: apply_sql_query
@@ -1895,6 +1715,7 @@ workflow:
     argnames:
     - df
     argvalues: ${{ workflow.split_findings.return }}
+
 - name: Draw Latest Reports
   id: latest_table
   task: draw_table
@@ -1909,6 +1730,7 @@ workflow:
     argnames:
     - dataframe
     argvalues: ${{ workflow.latest.return }}
+
 - name: Save Latest Reports
   id: latest_table_url
   task: persist_text
@@ -1919,6 +1741,7 @@ workflow:
     argnames:
     - text
     argvalues: ${{ workflow.latest_table.return }}
+
 - name: Latest Reports Widget
   id: latest_table_widget
   task: create_table_widget_single_view
@@ -1932,11 +1755,13 @@ workflow:
     - view
     - data
     argvalues: ${{ workflow.latest_table_url.return }}
+
 - name: Merge Latest Reports Widget
   id: latest_table_merged
   task: merge_widget_views
   partial:
     widgets: ${{ workflow.latest_table_widget.return }}
+
 - name: Reports by Type
   id: by_type
   task: apply_sql_query
@@ -1951,6 +1776,7 @@ workflow:
     argnames:
     - df
     argvalues: ${{ workflow.split_findings.return }}
+
 - name: Draw Reports by Type
   id: by_type_table
   task: draw_table
@@ -1965,6 +1791,7 @@ workflow:
     argnames:
     - dataframe
     argvalues: ${{ workflow.by_type.return }}
+
 - name: Save Reports by Type
   id: by_type_table_url
   task: persist_text
@@ -1975,6 +1802,7 @@ workflow:
     argnames:
     - text
     argvalues: ${{ workflow.by_type_table.return }}
+
 - name: Reports by Type Widget
   id: by_type_widget
   task: create_table_widget_single_view
@@ -1988,11 +1816,13 @@ workflow:
     - view
     - data
     argvalues: ${{ workflow.by_type_table_url.return }}
+
 - name: Merge Reports by Type Widget
   id: by_type_merged
   task: merge_widget_views
   partial:
     widgets: ${{ workflow.by_type_widget.return }}
+
 - name: Save Findings CSV
   id: findings_csv
   task: persist_grouped_dfs_for_results_download
@@ -2003,6 +1833,7 @@ workflow:
     - csv
     filename_prefix: vulture_followups
     sanitize: true
+
 - name: Findings CSV File
   id: findings_files
   task: create_files_single_view
@@ -2011,6 +1842,7 @@ workflow:
     - never
   partial:
     files: ${{ workflow.findings_csv.return }}
+    
 - name: Create Dashboard
   id: dashboard
   task: gather_dashboard
@@ -2018,16 +1850,13 @@ workflow:
     details: ${{ workflow.workflow_details.return }}
     widgets:
     - ${{ workflow.glance_merged.return }}
-    - ${{ workflow.followups_tile_merged.return }}
-    - ${{ workflow.carcasses_tile_merged.return }}
-    - ${{ workflow.deaths_tile_merged.return }}
-    - ${{ workflow.poisoning_tile_merged.return }}
-    - ${{ workflow.human_tile_merged.return }}
-    - ${{ workflow.mini_followups_merged.return }}
-    - ${{ workflow.mini_carcasses_merged.return }}
-    - ${{ workflow.mini_deaths_merged.return }}
-    - ${{ workflow.mini_poisoning_merged.return }}
-    - ${{ workflow.mini_human_merged.return }}
+    - ${{ workflow.card_followups_merged.return }}
+    - ${{ workflow.card_carcasses_merged.return }}
+    - ${{ workflow.card_deaths_merged.return }}
+    - ${{ workflow.card_poisoning_merged.return }}
+    - ${{ workflow.card_human_merged.return }}
+    - ${{ workflow.card_snares_merged.return }}
+    - ${{ workflow.trend_switch_merged.return }}
     - ${{ workflow.findings_map_merged.return }}
     - ${{ workflow.findings_donut_merged.return }}
     - ${{ workflow.over_time_merged.return }}

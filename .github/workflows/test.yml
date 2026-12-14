@@ -140,10 +140,9 @@ jobs:
 
       - name: Run all workflow test cases
         shell: bash
-        env:
-          # Each data source the test cases use, from this repo's GitHub secrets (Settings → Secrets
-          # and variables → Actions).
-          # (no data sources yet: add ECOSCOPE_WORKFLOWS__CONNECTIONS__<TYPE>__<NAME>__<FIELD> lines)
+        # Data sources the test cases use come from this repo's GitHub secrets (Settings → Secrets and
+        # variables → Actions), as an env: block of ECOSCOPE_WORKFLOWS__CONNECTIONS__<TYPE>__<NAME>__<FIELD>
+        # lines. None yet: every test case reads NCZ and is local_only.
         run: |
           chmod +x dev/pytest-cli.sh || true
           pixi run --manifest-path pixi.toml -e default bash dev/pytest-cli.sh ${{ needs.discover.outputs.workflow_id }} --all

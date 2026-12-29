@@ -1,7 +1,3 @@
-designer-run:
-  name: NCZ EITS Monitoring
-  description: The values used with ▶ Run in the designer.
-  params: {}
 mock:
   name: Mock data
   description: >-

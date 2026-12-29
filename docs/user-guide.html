@@ -56,10 +56,10 @@
     <h3>Group Data</h3>
     <p>Optional. Leave it empty for one dashboard of everything. To get one view per value, with a drop-down on the dashboard to switch between them, add:</p>
     <ul>
-      <li>a <strong>Category</strong> row, picking <strong>Partner</strong> (one view per partner), <strong>Finding</strong>, <strong>Report type</strong> or <strong>Species</strong> (one view per carcass species; reports that record no species, such as nothing found, nests and roosts, are the <em>Not recorded</em> view); or</li>
-      <li>a <strong>Time</strong> row, e.g. <em>Year</em> or <em>Year and Month</em>.</li>
+      <li>a <strong>Category</strong> row, picking <strong>Partner</strong> (one view per partner), <strong>Finding</strong>, <strong>Report type</strong>, <strong>Country</strong> (the African country each report falls in) or <strong>Species</strong> (one view per carcass species; reports that record no species, such as nothing found, nests and roosts, are the <em>Not recorded</em> view); or</li>
+      <li>a <strong>Time</strong> row, e.g. <em>Year</em> or <em>Year and Month</em>; or</li>
+      <li>a <strong>Spatial</strong> row, whose only choice is <strong>ER All Project Areas</strong>: one view per project area in that EarthRanger feature group. Reports without a location, or outside every area, aren't in those views, and a report inside two overlapping areas is in both.</li>
     </ul>
-    <p><em>Spatial</em> rows aren't supported by this workflow.</p>
 
     <h3>Data Source</h3>
     <table>
@@ -69,22 +69,14 @@
       </tbody>
     </table>
 
-    <h3>Over Time Chart</h3>
-    <p>Sets up the <em>Over time</em> chart. Left as it is, it shows follow-ups per month, stacked by finding, in the finding colours. Change it to compare years, partners or species, or to draw lines.</p>
+    <h3>Base Map Layers <em>(advanced)</em></h3>
+    <p>The map tiles under both maps, bottom layer first. The default is a light grey base map (Esri World Light Gray Canvas), so the finding colours stand out. Add a preset layer (Open Street Map, Roadmap, Satellite, Terrain, USGS Hillshade) or a custom tile URL to change it.</p>
+
+    <h3>Grid Size <em>(advanced)</em></h3>
     <table>
       <thead><tr><th>Field</th><th>Description</th><th>Default</th></tr></thead>
       <tbody>
-        <tr><td>Metrics</td><td>What to count in each period: Follow-ups, Carcasses, Vulture deaths, Poisoning incidents or Human activity sites. Add more rows only when Compares is <em>Metrics</em>.</td><td>Follow-ups</td></tr>
-        <tr><td>Time Interval</td><td>The length of each bar or point: Year, Month, Week, Day or Hour.</td><td>Month</td></tr>
-        <tr><td>Compares</td><td><em>Metrics</em>: one colour per metric. <em>Category</em>: the metric split by the Category below. <em>Time (year against year)</em>: one colour per year (or month), laid over each other.</td><td>Category</td></tr>
-        <tr><td>Category</td><td>Used when Compares is Category: Finding, Partner, Report type or Species.</td><td>Finding</td></tr>
-        <tr><td>Period</td><td>Used when Compares is Time: Years or Months. The Time Interval must be smaller, e.g. Month to compare years.</td><td>Years</td></tr>
-        <tr><td>Chart Type</td><td>Bars or lines.</td><td>Bar</td></tr>
-        <tr><td>Bar Mode</td><td>For bars: Stacked piles the colours up; Grouped puts them side by side.</td><td>Stacked</td></tr>
-        <tr><td>Show value labels on bars</td><td>Numbers on each bar.</td><td>Off</td></tr>
-        <tr><td>Line Shape, Line Style, Mark each data point on the line</td><td>For lines: straight or smooth, solid, dashed or dotted, with or without dots.</td><td>Straight, Solid, On</td></tr>
-        <tr><td>Color Palette</td><td><em>Finding colours</em> (the map's colours, in the order Carcass, Human activity, Investigation, Nothing found, Poisoning, Vulture mortality, Vulture site) or a named colour map such as tab10.</td><td>Finding colours</td></tr>
-        <tr><td>Y-Axis Title</td><td>Optional label for the y axis.</td><td><em>(empty)</em></td></tr>
+        <tr><td>Grid Cell Size</td><td>The size of the squares on the hotspot map. <em>Auto-scale</em> picks one from how spread out the reports are; <em>Customize</em> sets it in metres.</td><td>Auto-scale</td></tr>
       </tbody>
     </table>
 
@@ -93,15 +85,16 @@
 
     <h2>5. Read the dashboard</h2>
     <p><strong>At a glance</strong>, at the top, gives the latest report's date, the number of reports, how many are still open in EarthRanger, how many have no location, and how many partners reported.</p>
-    <h3>Headline numbers</h3>
+    <h3>Headline cards</h3>
+    <p>Each card has a coloured square and a line saying exactly what it counts, the number for the whole period, a line of figures that break it down, the change between the last full month and the one before (green when it went the good way, red when it went the bad way), and a trendline of the number month by month. A month the time range stops part-way through is drawn dotted, so half a month doesn't look like a drop.</p>
     <ul>
-      <li><strong>Cluster follow-ups</strong>: every report in the period, including <em>Nothing found</em>.</li>
-      <li><strong>Carcasses found</strong>: carcass reports, poisoned ones included.</li>
-      <li><strong>Vulture deaths</strong>: dead <em>birds</em>, from each mortality report's <em>How many Vulture Deaths</em> (1 when it's empty). One mass poisoning can add 100.</li>
-      <li><strong>Poisoning incidents</strong>: reports classified as Poisoning (see below).</li>
-      <li><strong>Human activity sites</strong>: human activity reports (camps, dry racks, snare lines).</li>
+      <li><strong>Cluster follow-ups</strong>: every report in the period, including <em>Nothing found</em>; under it, how many are still open in EarthRanger.</li>
+      <li><strong>Carcasses found</strong>: carcass reports, poisoned ones included; under it, how many were poisoned and how many snared.</li>
+      <li><strong>Vulture deaths</strong>: dead <em>birds</em>, from each mortality report's <em>How many Vulture Deaths</em> (1 when it's empty); under it, how many died from poisoning. One mass poisoning can add 100.</li>
+      <li><strong>Poisoning incidents</strong>: reports classified as Poisoning (see below); under it, how many were at carcasses and how many vultures they killed.</li>
+      <li><strong>Human activity sites</strong>: human activity reports (camps, dry racks, snare lines); under it, how many had poison.</li>
+      <li><strong>Snares</strong>: reports with <em>Snare Line</em> = Yes or a cause of death that mentions a snare; under it, how many were at carcasses.</li>
     </ul>
-    <p>Under each number, a small chart shows it month by month over the time range, so you can see at a glance when things happened.</p>
 
     <h3>Findings and their colours</h3>
     <p>Every report gets exactly one finding, and the maps and charts use the same colour for it everywhere. A poisoned carcass or vulture counts as <strong>Poisoning</strong>, not as Carcass or Vulture mortality, in the map and the charts (the headline <em>Carcasses found</em> and <em>Vulture deaths</em> still include them).</p>
@@ -121,25 +114,24 @@
     <h3>Maps</h3>
     <ul>
       <li><strong>Findings map</strong>: one dot per report, coloured by finding. Hover a dot for its report type, partner, species, cause of death, status and notes. Reports with no location aren't on the map; <em>Reports by type</em> says how many.</li>
-      <li><strong>Follow-up hotspots</strong>: the located reports counted in squares about 10 km across. The legend gives each colour's count: pale yellow is 1 report, dark red 11 or more. Zoom in to see single squares; empty squares aren't drawn.</li>
+      <li><strong>Follow-up hotspots</strong>: the located reports counted in grid squares (their size is set by <em>Grid Size</em>). The legend gives each colour's count: pale yellow is 1 report, dark red 11 or more. Zoom in to see single squares; empty squares aren't drawn.</li>
     </ul>
 
     <h3>Charts</h3>
     <ul>
-      <li><strong>What the teams found</strong>: each finding's share, with the number of reports in the middle.</li>
-      <li><strong>Over time</strong>: the chart set up in the <em>Over Time Chart</em> card (by default, follow-ups per month stacked by finding). Hover a bar to see its count; click a name in the legend to hide or show it.</li>
-      <li><strong>Cumulative findings</strong>: the running total of each finding, month by month. A steep line means many reports in a short time.</li>
-      <li><strong>Findings and report types</strong>: findings in the middle ring, the report types inside each around them (e.g. nests, roosts and bathing points within Vulture site). Click a slice to zoom into it; click the middle to zoom out.</li>
-      <li><strong>Findings by partner</strong>: reports per partner (the prefix of the report's title, e.g. GK, CSL, NL; <em>Other</em> when the title has none), stacked by finding.</li>
+      <li><strong>What the teams found</strong>: the findings ranked by number of reports, largest at the top, each bar in its map colour with its count at the end.</li>
+      <li><strong>Trend</strong>: one measure at a time. The buttons on the left pick it (all records, snares, carcasses, vulture deaths, poisoning); <em>Monthly</em> and <em>Cumulative</em> on the right switch between the number per month and the running total. Carcasses are split into poisoned, snared and other carcasses, and vulture deaths into poisoned and other causes, with a legend under the chart. A month the time range stops part-way through is faded and marked <em>so far</em> when you hover it.</li>
+      <li><strong>Over time</strong>: follow-ups per month, stacked by finding. Hover a bar to see its count; click a name in the legend to hide or show it.</li>
+      <li><strong>Findings by partner</strong>: reports per partner (the prefix of the report's title, e.g. GK, CSL, NL; <em>Other</em> when the title has none), stacked by finding, the partner with the most reports at the top.</li>
       <li><strong>Cause of death</strong>: causes recorded on carcass and vulture mortality reports. Reports with no cause are left out, so the total can be smaller than the carcasses plus mortalities.</li>
     </ul>
 
     <h3>Tables</h3>
     <ul>
       <li><strong>Species at the findings</strong>: for each species recorded at a carcass or investigation, how many reports, carcasses, poisoned, unnatural deaths (cause Unnatural or Poisoning), the latest date and its share of the reports with a species.</li>
-      <li><strong>Findings by year</strong>: reports per finding per calendar year, with a Total row and column.</li>
-      <li><strong>Latest reports</strong>: the newest 200 reports. Sort or filter by any column, or download them.</li>
       <li><strong>Reports by type</strong>: for each report type, how many, the first and latest date, how many are still open (not resolved in EarthRanger) and how many have no location.</li>
+      <li><strong>Data quality</strong>: reports the other widgets may miss or misplace, with their share of all reports: no location (not on the maps), outside Africa, still open, carcasses with no species, carcasses and dead vultures with no cause of death, and titles with no partner prefix (counted as <em>Other</em> in the partner chart). Fixing these in EarthRanger makes the dashboard more complete.</li>
+      <li><strong>Latest reports</strong>: the newest 200 reports, each finding with a dot in its colour. Sort or filter by any column, or download them.</li>
     </ul>
 
     <h3>Files</h3>

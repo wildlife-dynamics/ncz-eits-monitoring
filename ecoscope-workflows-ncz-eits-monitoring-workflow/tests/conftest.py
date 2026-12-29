@@ -43,6 +43,7 @@ TEST_CASES_YAML = ARTIFACTS.parent / "test-cases.yaml"
 MATCHSPEC_OVERRIDE = "ecoscope-workflows-ncz-eits-monitoring-workflow"
 RESULTS_ENV_VAR = "ECOSCOPE_WORKFLOWS_RESULTS"
 IO_TASKS_IMPORTABLE_REFERENCES = [
+    "ecoscope.platform.tasks.io.get_spatial_features_group",
     "ecoscope.platform.tasks.io.get_events",
     "ecoscope.platform.tasks.io.process_events_details",
 ]

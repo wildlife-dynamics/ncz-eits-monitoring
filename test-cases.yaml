@@ -1,7 +1,33 @@
-designer-run:
-  name: NCZ EITS Monitoring
-  description: The values used with ▶ Run in the designer.
-  params: {}
+mock:
+  name: Mock data
+  description: >-
+    Offline run on made-up follow-up reports in southern Kenya and northern Tanzania, January 2025
+    to November 2026 (dev/fixtures/build_mock_fixtures.py). Runs in CI; the thumbnail and the
+    guide's screenshots come from it.
+  mock_io: true
+  params:
+    workflow_details:
+      name: EITS Monitoring, synthetic data
+      description: Made-up vulture cluster follow-ups, January 2025 to November 2026.
+    time_range:
+      since: '2025-01-01T00:00:00'
+      until: '2026-11-30T23:59:59'
+      timezone:
+        label: Africa/Nairobi (UTC+03:00)
+        tzCode: Africa/Nairobi
+        name: (UTC+03:00) Nairobi
+        utc: +03:00
+    er_client_name:
+      data_source:
+        name: mock
+    groupers:
+      groupers: []
+    base_map:
+      base_maps:
+      - url: https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}
+        opacity: 1
+        max_zoom: 16
+        min_zoom: 0
 ncz:
   name: NCZ, all follow-ups
   description: 'Live run against the NCZ EarthRanger (a client site): every vulture cluster follow-up from January
@@ -25,6 +51,12 @@ ncz:
         name: NCZ
     groupers:
       groupers: []
+    base_map:
+      base_maps:
+      - url: https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}
+        opacity: 1
+        max_zoom: 16
+        min_zoom: 0
 ncz-by-partner:
   name: NCZ, by partner
   description: Live run against the NCZ EarthRanger (a client site), June 2025 to November 2026, with one dashboard
@@ -121,3 +153,28 @@ ncz-by-country:
     groupers:
       groupers:
       - index_name: Country
+ncz-by-project-area:
+  name: NCZ, by project area
+  description: Live run against the NCZ EarthRanger (a client site), June 2025 to November 2026, with one dashboard
+    view per area of the ER All Project Areas feature group. Local only (skipped in CI); its outputs are not for
+    thumbnails, docs or mock recordings.
+  local_only: true
+  mock_io: false
+  params:
+    workflow_details:
+      name: NCZ EITS Monitoring by project area
+      description: Vulture cluster follow-ups by project area, June 2025 to November 2026.
+    time_range:
+      since: '2025-06-01T00:00:00'
+      until: '2026-11-30T23:59:59'
+      timezone:
+        label: Africa/Lusaka (UTC+02:00)
+        tzCode: Africa/Lusaka
+        name: (UTC+02:00) Lusaka
+        utc: +02:00
+    er_client_name:
+      data_source:
+        name: NCZ
+    groupers:
+      groupers:
+      - spatial_index_name: ER All Project Areas

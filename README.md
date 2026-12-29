@@ -1,15 +1,18 @@
 # NCZ EITS Monitoring
 
 A dashboard of the vulture cluster follow-ups in the NCZ EarthRanger: what ground and air teams found when they
-visited the clusters flagged by tracked vultures. It shows headline counts with monthly trends, a findings map, a
-hotspot map, an Over time chart you set up on the form, cumulative totals, findings by partner, species, year and
-cause of death, the latest reports, a summary of each report type, and the reports as a CSV download.
+visited the clusters flagged by tracked vultures. It shows six headline cards with a monthly trendline and a
+breakdown, a findings map beside the findings ranked by count, a trend chart you switch between measures (monthly or
+cumulative), follow-ups per month by finding, a hotspot map, findings by partner, cause of death, species, a summary
+of each report type, a data quality check, the latest reports, and the reports as a CSV download.
 
 It replicates the Eye in the Sky (EITS) dashboard for NCZ's data, built only from ecoscope-platform (core) and
 ecoscope-workflows-ext-custom tasks, so it runs in Ecoscope Desktop.
 
-> No thumbnail yet: the only data this workflow runs on is NCZ's, a client site, and its outputs (exact
-> carcass, poisoning and nest locations) are not used for catalog images or guide screenshots.
+![Headline cards, findings map and what the teams found (made-up data)](resources/thumbnail.png)
+
+*Made-up follow-up reports from the `mock` test case, not NCZ data: NCZ is a client site, so its outputs (exact
+carcass, poisoning and nest locations) are not used for catalog images or screenshots.*
 
 ## What it does
 
@@ -38,25 +41,23 @@ many).
 
 ## Outputs
 
-One dashboard with 23 widgets, and a Files section:
+One dashboard with 18 widgets, and a Files section:
 
 | Widget | What it shows |
 |---|---|
 | At a glance | Latest report date, number of reports, still open, without a location, partners. |
-| Cluster follow-ups, Carcasses found, Vulture deaths, Poisoning incidents, Human activity sites | Headline numbers. *Vulture deaths* counts birds, not reports. |
-| Monthly follow-ups, carcasses, vulture deaths, poisoning, human activity | A small monthly chart under each headline number. |
-| Findings map | Every located report, coloured by finding; hover a point for its details. |
-| What the teams found | Share of each finding, with the total in the middle. |
-| Over time | The chart set up in the form's *Over Time Chart* card (by default: follow-ups per month, stacked by finding). |
-| Cumulative findings | Running total of each finding, month by month. |
-| Findings and report types | Sunburst: findings in the middle, report types around them; click a slice to zoom in. |
-| Follow-up hotspots | Reports counted in 10 km squares, coloured from yellow (1) to dark red (11 or more), with a legend. |
-| Findings by partner | Reports per partner, stacked by finding. |
-| Species at the findings | Per species: reports, carcasses, poisoned, unnatural deaths, latest date and share. |
+| Cluster follow-ups, Carcasses found, Vulture deaths, Poisoning incidents, Human activity sites, Snares | Headline cards: the number for the period, a line of figures under it (e.g. *5 poisoned · 12 snared*), the change in the last full month, and a monthly trendline. *Vulture deaths* counts birds, not reports. |
+| Findings map | Every located report, coloured by finding, on a light grey base map; hover a point for its details. |
+| What the teams found | The findings ranked by number of reports, largest first, each in its map colour. |
+| Trend | One measure at a time (all records, snares, carcasses, vulture deaths, poisoning), per month or as a running total. Carcasses split into poisoned, snared and other; vulture deaths into poisoned and other causes. |
+| Over time | Follow-ups per month, stacked by finding. |
+| Follow-up hotspots | Reports counted in grid squares, coloured from yellow (1) to dark red (11 or more), with a legend. |
+| Findings by partner | Reports per partner, stacked by finding, the partner with the most reports at the top. |
 | Cause of death | Causes recorded for carcasses and dead vultures. |
-| Findings by year | Reports per finding per year, with totals. |
-| Latest reports | The newest 200 reports (sortable, filterable, downloadable). |
+| Species at the findings | Per species: reports, carcasses, poisoned, unnatural deaths, latest date and share. |
 | Reports by type | Per report type: count, first and latest date, still open, no location. |
+| Data quality | Reports the other widgets may miss or misplace: no location, outside Africa, still open, carcasses with no species, deaths with no cause, titles with no partner prefix. |
+| Latest reports | The newest 200 reports, each finding with its colour dot (sortable, filterable, downloadable). |
 | Files: vulture_followups….csv | Every classified report of the view, to open in Excel or QGIS. |
 
 ## Requirements
@@ -84,33 +85,28 @@ the list.
 | Timezone | Dates, the monthly chart and the tables use this timezone. | set by Ecoscope Desktop |
 
 ### Group Data
-Optional. Leave empty for one dashboard. Add a **Category** row and pick **Partner**, **Finding**, **Report type** or
-**Species** for one view per value, or a **Time** row (e.g. Year) for one view per period; the dashboard then gets a
+Optional. Leave empty for one dashboard. Add a **Category** row and pick **Partner**, **Finding**, **Report type**,
+**Species** or **Country** for one view per value, or a **Time** row (e.g. Year) for one view per period; the dashboard then gets a
 drop-down to switch views. With Species, reports that record no species (nothing found, nests, roosts …) are the
 *Not recorded* view.
-*Spatial* groupers aren't supported by this workflow.
+Or add a **Spatial** row for one view per area of the NCZ **ER All Project Areas** feature group (the only choice
+offered). Reports without a location, or outside every area, aren't in those views; a report inside two
+overlapping areas is in both.
 
 ### Data Source
 | Field | Description | Default |
 |---|---|---|
 | Data Source *(required)* | The EarthRanger connection to read the reports from. | none |
 
-### Over Time Chart
-Sets up the *Over time* chart. The defaults give follow-ups per month, stacked by finding, in the finding colours.
+### Base Map Layers *(advanced)*
+The map tiles under both maps, bottom layer first. Default: a light grey base map (Esri World Light Gray Canvas), so
+the finding colours stand out. Add a preset (Open Street Map, Roadmap, Satellite, Terrain, USGS Hillshade) or a
+custom tile URL to change it.
 
+### Grid Size *(advanced)*
 | Field | Description | Default |
 |---|---|---|
-| Metrics | What to count each period: Follow-ups, Carcasses, Vulture deaths, Poisoning incidents or Human activity sites. Add several only when Compares is *Metrics*. | Follow-ups |
-| Time Interval | The length of each bar or point: Year, Month, Week, Day or Hour. | Month |
-| Compares | *Metrics*: one colour per metric. *Category*: the one metric split by the Category below. *Time*: one colour per year (or month), laid over each other to compare them. | Category |
-| Category | Used when Compares is Category: Finding, Partner, Report type or Species. | Finding |
-| Period | Used when Compares is Time: Years or Months. The Time Interval must be smaller (e.g. Month to compare years). | Years |
-| Chart Type | Bar or Line. | Bar |
-| Bar Mode | For bars: Stacked or Grouped (side by side). | Stacked |
-| Show value labels on bars | Numbers on each bar. | off |
-| Line Shape, Line Style, Mark each data point | For lines. | Straight, Solid, on |
-| Color Palette | *Finding colours* (the map's colours, in order: Carcass, Human activity, Investigation, Nothing found, Poisoning, Vulture mortality, Vulture site) or a named colour map. | Finding colours |
-| Y-Axis Title | Optional label for the y axis. | empty |
+| Grid Cell Size | The size of the hotspot map's squares. *Auto-scale* picks one from the reports' extent; *Customize* sets it in metres. | Auto-scale |
 
 ## 3. Run it
 
@@ -125,7 +121,15 @@ Edit `spec.yaml` (and `layout.json` for where the dashboard widgets sit), then r
 `./dev/recompile.sh --update`.
 
 ```bash
-# run a test case, with the NCZ connection's ECOSCOPE_WORKFLOWS__CONNECTIONS__EARTHRANGER__NCZ__* variables set
+# offline run on made-up reports (no connection needed; CI runs this one)
+./dev/pytest-cli.sh ncz-eits-monitoring --case mock --skip-setup
+
+# run a live case, with the NCZ connection's ECOSCOPE_WORKFLOWS__CONNECTIONS__EARTHRANGER__NCZ__* variables set
 # (the NCZ cases are local_only: they read NCZ, so CI skips them)
 ./dev/pytest-cli.sh ncz-eits-monitoring --case ncz --skip-setup
 ```
+
+The `mock` case's reports (520 made-up follow-ups around six cluster areas in southern Kenya and northern
+Tanzania, January 2025 to November 2026) are written by `dev/fixtures/build_mock_fixtures.py` into
+`dev/mock-io/followups.example-return.parquet`. It is seeded: re-run the script rather than editing the file.
+`resources/thumbnail.png` is the mock run's headline cards, findings map and findings bars.

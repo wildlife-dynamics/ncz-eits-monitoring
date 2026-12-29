@@ -147,6 +147,30 @@ run_single_test_case() {
     # Export ECOSCOPE_WORKFLOWS_RESULTS for workflow to use
     export ECOSCOPE_WORKFLOWS_RESULTS="file://${results_dir}"
 
+    # Mock IO: made-up follow-up reports from dev/fixtures/build_mock_fixtures.py. A mock replaces
+    # a task, so get_events and process_events_details both hand back the same reports, their
+    # details already keyed by field title.
+    mock_vars=(
+        "WT_TASK_MOCK_IO__ECOSCOPE_PLATFORM_TASKS_IO_GET_EVENTS:followups.example-return.parquet"
+        "WT_TASK_MOCK_IO__ECOSCOPE_PLATFORM_TASKS_IO_PROCESS_EVENTS_DETAILS:followups.example-return.parquet"
+    )
+    for pair in "${mock_vars[@]}"; do
+        unset "${pair%%:*}"
+    done
+    if [ "$use_mock_io" = "true" ]; then
+        for pair in "${mock_vars[@]}"; do
+            mock_file="${repo_root}/dev/mock-io/${pair#*:}"
+            if [ ! -f "$mock_file" ]; then
+                echo "✗ $test_case — mock data missing: $mock_file (build it with dev/fixtures/build_mock_fixtures.py)"
+                return 1
+            fi
+            if command -v cygpath > /dev/null 2>&1; then
+                mock_file=$(cygpath -m "$mock_file")
+            fi
+            export "${pair%%:*}=$mock_file"
+        done
+    fi
+
     # Extract params for this test case
     params_file="${results_dir}/params.yaml"
     yq ".\"${test_case}\".params" "$test_cases_file" > "$params_file"

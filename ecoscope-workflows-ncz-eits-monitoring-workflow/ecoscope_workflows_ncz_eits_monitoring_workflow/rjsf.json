@@ -98,15 +98,9 @@
         "base_maps": {
           "default": [
             {
-              "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+              "url": "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
               "opacity": 1,
-              "max_zoom": 20,
-              "min_zoom": 0
-            },
-            {
-              "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-              "opacity": 0.5,
-              "max_zoom": 20,
+              "max_zoom": 16,
               "min_zoom": 0
             }
           ],
@@ -285,6 +279,44 @@
       "required": [],
       "title": "Base Map Layers"
     },
+    "findings_bars": {
+      "additionalProperties": false,
+      "properties": {
+        "color": {
+          "default": "#2f6b9a",
+          "description": "Bar colour, as hex.",
+          "ecoscope:advanced": true,
+          "title": "Color",
+          "type": "string"
+        },
+        "top_n": {
+          "default": null,
+          "description": "Show the largest N categories and add the rest up as 'Other'. Empty: show them all.",
+          "ecoscope:advanced": true,
+          "minimum": 1,
+          "title": "Top N",
+          "type": "integer"
+        }
+      },
+      "required": [],
+      "type": "object",
+      "title": "Draw Findings Bars"
+    },
+    "over_time": {
+      "additionalProperties": false,
+      "properties": {
+        "sort_by_total": {
+          "default": false,
+          "description": "Order the categories by the total of their bars, largest first (at the top when horizontal), ties A\u2013Z. Ignored when category_order is given.",
+          "ecoscope:advanced": true,
+          "title": "Sort By Total",
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "type": "object",
+      "title": "Draw Over Time Chart"
+    },
     "hot_grid": {
       "additionalProperties": false,
       "properties": {
@@ -354,8 +386,16 @@
     "SpatialGrouper": {
       "properties": {
         "spatial_index_name": {
-          "title": "Spatial Regions",
-          "type": "string"
+          "title": "Project Areas",
+          "type": "string",
+          "description": "One view per area of the ER All Project Areas feature group. Reports without a location, or outside every area, aren't in these views.",
+          "default": "ER All Project Areas",
+          "oneOf": [
+            {
+              "const": "ER All Project Areas",
+              "title": "ER All Project Areas"
+            }
+          ]
         }
       },
       "required": [
@@ -497,12 +537,20 @@
         "timezone"
       ]
     },
+    "findings_bars": {
+      "ui:order": [
+        "color",
+        "top_n"
+      ]
+    },
     "ui:order": [
       "workflow_details",
+      "er_client_name",
       "time_range",
       "groupers",
-      "er_client_name",
       "base_map",
+      "findings_bars",
+      "over_time",
       "hot_grid"
     ]
   },
